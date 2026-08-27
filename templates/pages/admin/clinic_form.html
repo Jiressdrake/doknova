@@ -1,0 +1,24 @@
+{% extends "layouts/layout_admin.html" %}
+{% block topbar_title %}Nouvel établissement{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-2xl">
+    <h1 class="text-2xl font-bold text-slate-900">Créer un établissement</h1>
+    <p class="mt-1 text-sm text-slate-500">Le propriétaire doit déjà posséder un compte au rôle Établissement.</p>
+
+    <form method="post" class="card mt-6 space-y-5">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+        <div class="rounded-lg bg-red-50 p-3 text-sm text-red-700">{{ form.non_field_errors.0 }}</div>
+        {% endif %}
+        {% for field in form %}
+        <div>
+            <label class="label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<p class="mt-1 text-xs text-slate-400">{{ field.help_text }}</p>{% endif %}
+            {% if field.errors %}<p class="mt-1 text-sm text-red-600">{{ field.errors.0 }}</p>{% endif %}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn-primary w-full">Créer l'établissement</button>
+    </form>
+</div>
+{% endblock %}

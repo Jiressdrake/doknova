@@ -1,0 +1,44 @@
+{% extends "layouts/layout_public.html" %}
+{% block content %}
+<section class="mx-auto max-w-5xl px-6 py-12 lg:px-8">
+    <div class="card">
+        <h1 class="text-2xl font-bold text-slate-900">{{ clinic.name }}</h1>
+        <p class="mt-1 text-slate-600">{{ clinic.street }}, {{ clinic.city }}</p>
+        {% if clinic.description %}<p class="mt-4 text-sm leading-6 text-slate-600">{{ clinic.description }}</p>{% endif %}
+        <div class="mt-4 flex flex-wrap gap-4 text-sm text-slate-500">
+            {% if clinic.phone %}<span>{{ clinic.phone }}</span>{% endif %}
+            {% if clinic.email %}<span>{{ clinic.email }}</span>{% endif %}
+        </div>
+    </div>
+
+    <div class="mt-8">
+        <h2 class="text-lg font-semibold text-slate-900">Praticiens</h2>
+        <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {% for professional in clinic.professionals.all %}
+            <a href="{% url 'professional_detail' slug=professional.slug %}" class="card flex items-center gap-4 hover:shadow-lg">
+                <span class="flex h-12 w-12 items-center justify-center rounded-full bg-medical-100 text-base font-semibold text-medical-700">
+                    {{ professional.user.first_name|first }}{{ professional.user.last_name|first }}
+                </span>
+                <div>
+                    <p class="text-sm font-semibold text-slate-900">{{ professional.user.get_full_name }}</p>
+                    <p class="text-xs text-slate-500">{{ professional.specialties.all|join:", " }}</p>
+                </div>
+            </a>
+            {% empty %}
+            <p class="text-sm text-slate-500">Aucun praticien rattaché pour le moment.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% if clinic.services.all %}
+    <div class="mt-8">
+        <h2 class="text-lg font-semibold text-slate-900">Services</h2>
+        <ul class="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {% for service in clinic.services.all %}
+            <li class="card text-sm text-slate-700">{{ service.name }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

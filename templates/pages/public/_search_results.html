@@ -1,0 +1,28 @@
+<div id="search-results" class="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    {% for professional in results %}
+    <a href="{% url 'professional_detail' slug=professional.slug %}" class="card transition hover:shadow-lg">
+        <div class="flex items-center gap-4">
+            {% if professional.user.avatar %}
+            <img src="{{ professional.user.avatar.url }}" alt="" class="h-14 w-14 shrink-0 rounded-full object-cover">
+            {% else %}
+            <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-medical-100 text-lg font-semibold text-medical-700">
+                {{ professional.user.first_name|first }}{{ professional.user.last_name|first }}
+            </span>
+            {% endif %}
+            <div>
+                <p class="text-base font-semibold text-slate-900">{{ professional.user.get_full_name }}</p>
+                <p class="text-sm text-slate-500">{{ professional.specialties.all|join:", " }}</p>
+            </div>
+        </div>
+        <p class="mt-4 text-sm text-slate-600">
+            {{ professional.consultation_fee }} XAF ·
+            {% if professional.quartier %}{{ professional.quartier }},{% endif %}
+            {% if professional.city %}{{ professional.city }}{% elif professional.clinic.city %}{{ professional.clinic.city }}{% else %}Téléconsultation disponible{% endif %}
+        </p>
+    </a>
+    {% empty %}
+    <div class="sm:col-span-2 lg:col-span-3">
+        {% include "components/empty_state.html" with title="Aucun résultat" description="Essayez une autre recherche ou élargissez votre zone géographique." %}
+    </div>
+    {% endfor %}
+</div>

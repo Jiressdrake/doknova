@@ -1,0 +1,33 @@
+{% extends "layouts/layout_public.html" %}
+{% block content %}
+<section class="mx-auto max-w-7xl px-6 py-12 lg:px-8">
+    <h1 class="section-title">Trouver un médecin</h1>
+
+    <form
+        class="card mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+        hx-get="{% url 'core:search' %}"
+        hx-target="#search-results"
+        hx-swap="outerHTML"
+        hx-push-url="true"
+        hx-trigger="keyup changed delay:400ms from:find input, change from:find input, submit"
+    >
+        <div>
+            <label class="label" for="q">Nom du praticien ou spécialité</label>
+            <input type="text" id="q" name="q" value="{{ query }}" class="input" placeholder="Ex : Dr Mballa, Cardiologie">
+        </div>
+        <div>
+            <label class="label" for="ville">Ville</label>
+            <input type="text" id="ville" name="ville" value="{{ city }}" class="input" placeholder="Ex : Douala, Yaoundé">
+        </div>
+        <div>
+            <label class="label" for="date">Date</label>
+            <input type="date" id="date" name="date" value="{{ date }}" class="input">
+        </div>
+        <div class="flex items-end">
+            <button type="submit" class="btn-primary btn-cut w-full">Rechercher</button>
+        </div>
+    </form>
+
+    {% include "pages/public/_search_results.html" %}
+</section>
+{% endblock %}

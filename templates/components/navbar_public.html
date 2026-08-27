@@ -1,0 +1,58 @@
+{% load static %}
+<header
+    x-data="{ open: false, scrolled: false }"
+    @scroll.window="scrolled = window.scrollY > 12"
+    :class="scrolled ? 'bg-white/95 shadow-premium border-slate-100' : 'bg-white/70 border-transparent'"
+    class="fixed inset-x-0 top-0 z-50 border-b backdrop-blur-md transition-all duration-300"
+>
+    <nav class="mx-auto flex max-w-7xl items-center justify-between px-6 lg:px-8" :class="scrolled ? 'py-3' : 'py-5'" style="transition: padding 300ms ease">
+        <a href="{% url 'core:home' %}" class="flex items-center gap-2.5 shrink-0">
+            <img src="{% static 'img/logo-mark.svg' %}" alt="DokNova" class="h-9 w-9">
+            <span class="text-xl font-bold tracking-tight text-medical-900">DokNova</span>
+        </a>
+
+        <div class="hidden items-center gap-8 lg:flex">
+            <a href="{% url 'core:home' %}" class="text-sm font-medium transition-colors {% if request.resolver_match.url_name == 'home' %}text-medical-700{% else %}text-slate-600 hover:text-medical-700{% endif %}">Accueil</a>
+            <a href="{% url 'core:search' %}" class="text-sm font-medium transition-colors {% if request.resolver_match.url_name == 'search' %}text-medical-700{% else %}text-slate-600 hover:text-medical-700{% endif %}">Trouver un professionnel</a>
+            <a href="{% url 'subscriptions:pricing' %}" class="text-sm font-medium transition-colors {% if request.resolver_match.url_name == 'pricing' %}text-medical-700{% else %}text-slate-600 hover:text-medical-700{% endif %}">Tarifs</a>
+            <a href="{% url 'core:faq' %}" class="text-sm font-medium transition-colors {% if request.resolver_match.url_name == 'faq' %}text-medical-700{% else %}text-slate-600 hover:text-medical-700{% endif %}">FAQ</a>
+            <a href="{% url 'core:about' %}" class="text-sm font-medium transition-colors {% if request.resolver_match.url_name == 'about' %}text-medical-700{% else %}text-slate-600 hover:text-medical-700{% endif %}">À propos</a>
+            <a href="{% url 'core:contact' %}" class="text-sm font-medium transition-colors {% if request.resolver_match.url_name == 'contact' %}text-medical-700{% else %}text-slate-600 hover:text-medical-700{% endif %}">Contact</a>
+        </div>
+
+        <div class="hidden items-center gap-3 lg:flex">
+            {% if request.user.is_authenticated %}
+                <a href="{% url 'dashboard:redirect' %}" class="btn-outline">Mon espace</a>
+            {% else %}
+                <a href="{% url 'accounts:login' %}" class="btn-ghost">Se connecter</a>
+                <a href="{% url 'appointments:booking_wizard' %}" class="btn-accent">Prendre rendez-vous</a>
+            {% endif %}
+        </div>
+
+        <button type="button" class="text-slate-600 lg:hidden" @click="open = !open" aria-label="Menu">
+            <svg x-show="!open" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5M3.75 17.25h16.5" />
+            </svg>
+            <svg x-show="open" x-cloak xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+        </button>
+    </nav>
+
+    <div x-show="open" x-transition x-cloak class="space-y-1 border-t border-slate-100 bg-white px-6 py-4 lg:hidden">
+        <a href="{% url 'core:home' %}" class="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">Accueil</a>
+        <a href="{% url 'core:search' %}" class="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">Trouver un professionnel</a>
+        <a href="{% url 'subscriptions:pricing' %}" class="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">Tarifs</a>
+        <a href="{% url 'core:faq' %}" class="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">FAQ</a>
+        <a href="{% url 'core:about' %}" class="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">À propos</a>
+        <a href="{% url 'core:contact' %}" class="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">Contact</a>
+        <div class="mt-4 flex flex-col gap-2 border-t border-slate-100 pt-4">
+            {% if request.user.is_authenticated %}
+                <a href="{% url 'dashboard:redirect' %}" class="btn-outline w-full">Mon espace</a>
+            {% else %}
+                <a href="{% url 'accounts:login' %}" class="btn-ghost w-full">Se connecter</a>
+                <a href="{% url 'appointments:booking_wizard' %}" class="btn-accent w-full">Prendre rendez-vous</a>
+            {% endif %}
+        </div>
+    </div>
+</header>

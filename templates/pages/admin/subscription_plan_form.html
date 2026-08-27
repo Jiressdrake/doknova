@@ -1,0 +1,48 @@
+{% extends "layouts/layout_admin.html" %}
+{% block topbar_title %}{% if plan.pk %}Modifier une offre{% else %}Nouvelle offre{% endif %}{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-2xl">
+    <div class="flex items-center justify-between">
+        <h1 class="text-2xl font-bold text-slate-900">{% if plan.pk %}{{ plan.name }}{% else %}Nouvelle offre{% endif %}</h1>
+        <a href="{% url 'dashboard:admin_subscription_plan_list' %}" class="btn-ghost text-sm">← Offres d'abonnement</a>
+    </div>
+    {% if plan.pk %}
+    <p class="mt-1 text-sm text-slate-500">{{ plan.get_target_display }} — identifiant « {{ plan.slug }} »</p>
+    {% else %}
+    <p class="mt-1 text-sm text-slate-500">Créez un nouveau forfait pour les professionnels ou les établissements.</p>
+    {% endif %}
+
+    <form method="post" class="card mt-6 space-y-5">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+        <div class="rounded-lg bg-red-50 p-3 text-sm text-red-700">{{ form.non_field_errors.0 }}</div>
+        {% endif %}
+
+        {% for field in form %}
+        {% if field.name != "features" %}
+        <div>
+            <label class="label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<p class="mt-1 text-xs text-slate-400">{{ field.help_text }}</p>{% endif %}
+            {% if field.errors %}<p class="mt-1 text-sm text-red-600">{{ field.errors.0 }}</p>{% endif %}
+        </div>
+        {% endif %}
+        {% endfor %}
+
+        <div>
+            <label class="label">{{ form.features.label }}</label>
+            <div class="grid grid-cols-1 gap-x-4 gap-y-2 rounded-lg border border-slate-200 p-4 sm:grid-cols-2">
+                {% for checkbox in form.features %}
+                <label class="flex items-center gap-2 text-sm text-slate-700">
+                    {{ checkbox.tag }}
+                    {{ checkbox.choice_label }}
+                </label>
+                {% endfor %}
+            </div>
+            {% if form.features.errors %}<p class="mt-1 text-sm text-red-600">{{ form.features.errors.0 }}</p>{% endif %}
+        </div>
+
+        <button type="submit" class="btn-primary w-full">{% if plan.pk %}Enregistrer les modifications{% else %}Créer l'offre{% endif %}</button>
+    </form>
+</div>
+{% endblock %}

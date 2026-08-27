@@ -1,0 +1,62 @@
+{% extends base_layout %}
+{% block topbar_title %}Paiement{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-2xl">
+    <h1 class="text-2xl font-bold text-slate-900">Finaliser votre abonnement</h1>
+
+    {% if plan %}
+    <div class="card mt-6 bg-medical-50">
+        <div class="flex justify-between">
+            <div>
+                <p class="text-sm font-semibold text-slate-900">{{ plan.name }}</p>
+                <p class="text-xs text-slate-500">{{ plan.description }}</p>
+            </div>
+            <div class="text-right">
+                {% if billing == 'annual' %}
+                <p class="text-xl font-bold text-medical-700">{{ plan.annual_price }} XAF/an</p>
+                <p class="text-xs text-medical-600">Économie de {{ plan.annual_savings }} XAF vs mensuel</p>
+                {% else %}
+                <p class="text-xl font-bold text-medical-700">{{ plan.monthly_price }} XAF/mois</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <form method="post" class="card mt-6 space-y-5">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+        <div class="rounded-lg bg-red-50 p-3 text-sm text-red-700">{{ form.non_field_errors.0 }}</div>
+        {% endif %}
+
+        {{ form.plan_slug }}
+        {{ form.billing_period }}
+
+        <div>
+            <label class="label">Moyen de paiement</label>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <label class="cursor-pointer">
+                    <input type="radio" name="payment_method" value="MOBILE_MONEY" class="sr-only peer" checked>
+                    <div class="card peer-checked:border-medical-600 peer-checked:border-2 text-center text-sm font-medium text-slate-700 transition">Mobile Money</div>
+                </label>
+                <label class="cursor-pointer">
+                    <input type="radio" name="payment_method" value="CARD" class="sr-only peer">
+                    <div class="card peer-checked:border-medical-600 peer-checked:border-2 text-center text-sm font-medium text-slate-700 transition">Carte bancaire</div>
+                </label>
+                <label class="cursor-pointer">
+                    <input type="radio" name="payment_method" value="PAYPAL" class="sr-only peer">
+                    <div class="card peer-checked:border-medical-600 peer-checked:border-2 text-center text-sm font-medium text-slate-700 transition">PayPal</div>
+                </label>
+            </div>
+        </div>
+
+        <div>
+            <label class="label" for="{{ form.provider.id_for_label }}">Opérateur</label>
+            {{ form.provider }}
+        </div>
+
+        <button type="submit" class="btn-primary w-full">Confirmer et payer</button>
+        <p class="text-center text-xs text-slate-400">Paiement sécurisé — aucune donnée bancaire stockée sur nos serveurs</p>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "layouts/layout_patient.html" %}
+{% block topbar_title %}Dossier médical{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold text-slate-900">Mon dossier médical</h1>
+<p class="mt-1 text-sm text-slate-500">L'ensemble de vos notes de consultation, prescriptions et résultats.</p>
+
+<div class="mt-6 space-y-3">
+    {% for entry in entries %}
+    <div class="card">
+        <div class="flex items-center justify-between">
+            <p class="text-sm font-semibold text-slate-900">{{ entry.title }}</p>
+            <span class="badge bg-trust-50 text-trust-700">{{ entry.get_entry_type_display }}</span>
+        </div>
+        <p class="mt-1 text-xs text-slate-400">{{ entry.created_at|date:"d F Y" }} {% if entry.author %}— {{ entry.author.get_full_name }}{% endif %}</p>
+        {% if entry.content %}<p class="mt-3 text-sm text-slate-600">{{ entry.content }}</p>{% endif %}
+        {% if entry.attachment %}
+        <a href="{{ entry.attachment.url }}" class="mt-3 inline-flex text-sm font-medium text-medical-700 hover:underline">Voir la pièce jointe</a>
+        {% endif %}
+    </div>
+    {% empty %}
+    {% include "components/empty_state.html" with title="Aucune entrée" description="Votre dossier médical s'enrichira au fil de vos consultations." %}
+    {% endfor %}
+</div>
+
+{% include "components/pagination.html" with page_obj=page_obj %}
+{% endblock %}

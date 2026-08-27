@@ -1,0 +1,51 @@
+{% extends "layouts/layout_admin.html" %}
+{% block topbar_title %}Notifications{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3">
+    <h1 class="text-2xl font-bold text-slate-900">Notifications</h1>
+    <a href="{% url 'dashboard:admin_notification_send' %}" class="btn-primary">Envoyer une notification</a>
+</div>
+
+<div class="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
+    <div>
+        <h2 class="text-sm font-semibold text-slate-900">Programmées / envoyées par l'administration</h2>
+        <div class="mt-4 space-y-3">
+            {% for scheduled in scheduled_notifications %}
+            <div class="card">
+                <div class="flex items-center justify-between">
+                    <p class="text-sm font-semibold text-slate-900">{{ scheduled.title }}</p>
+                    {% if scheduled.is_sent %}
+                    <span class="badge bg-medical-100 text-medical-700">Envoyée</span>
+                    {% else %}
+                    <span class="badge bg-amber-100 text-amber-700">Programmée</span>
+                    {% endif %}
+                </div>
+                <p class="mt-1 text-xs text-slate-500">{{ scheduled.get_audience_display }}{% if scheduled.target_user %} — {{ scheduled.target_user.email }}{% endif %}</p>
+                <p class="mt-2 text-sm text-slate-600">{{ scheduled.body|truncatechars:120 }}</p>
+                <p class="mt-2 text-xs text-slate-400">
+                    {% if scheduled.is_sent %}Envoyée le {{ scheduled.sent_at|date:"d/m/Y H:i" }} à {{ scheduled.recipient_count }} destinataire(s)
+                    {% else %}Prévue le {{ scheduled.scheduled_at|date:"d/m/Y H:i" }}{% endif %}
+                </p>
+            </div>
+            {% empty %}
+            {% include "components/empty_state.html" with title="Aucune notification programmée" %}
+            {% endfor %}
+        </div>
+        {% include "components/pagination.html" with page_obj=page_obj %}
+    </div>
+
+    <div>
+        <h2 class="text-sm font-semibold text-slate-900">Dernières notifications individuelles envoyées</h2>
+        <div class="mt-4 space-y-2">
+            {% for notification in recent_notifications %}
+            <div class="rounded-lg bg-slate-50 px-3 py-2 text-xs">
+                <p class="font-medium text-slate-700">{{ notification.title }} → {{ notification.recipient.email }}</p>
+                <p class="text-slate-400">{{ notification.created_at|timesince }}</p>
+            </div>
+            {% empty %}
+            <p class="text-sm text-slate-400">Aucune notification récente.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

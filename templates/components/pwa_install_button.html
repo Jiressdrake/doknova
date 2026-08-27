@@ -1,0 +1,41 @@
+<div
+    x-data="{
+        visible: false,
+        showIOSHelp: false,
+        isIOS: /iP(hone|ad|od)/.test(navigator.userAgent) && !window.MSStream,
+        isStandalone: window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true,
+        init() {
+            if (this.isStandalone) return;
+            if (window.__pwaDeferredPrompt) this.visible = true;
+            window.addEventListener('pwa:install-available', () => this.visible = true);
+            window.addEventListener('pwa:installed', () => this.visible = false);
+            if (this.isIOS) this.visible = true;
+        },
+        async install() {
+            if (this.isIOS) {
+                this.showIOSHelp = true;
+                return;
+            }
+            if (!window.__pwaDeferredPrompt) return;
+            window.__pwaDeferredPrompt.prompt();
+            await window.__pwaDeferredPrompt.userChoice;
+            window.__pwaDeferredPrompt = null;
+            this.visible = false;
+        }
+    }"
+    x-show="visible"
+    x-cloak
+    x-transition
+    class="fixed bottom-20 right-4 z-40 flex flex-col items-end gap-2 lg:bottom-4"
+>
+    <button type="button" @click="install" class="btn-primary shadow-premium">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M10 3a.75.75 0 0 1 .75.75v8.69l2.22-2.22a.75.75 0 1 1 1.06 1.06l-3.5 3.5a.75.75 0 0 1-1.06 0l-3.5-3.5a.75.75 0 1 1 1.06-1.06l2.22 2.22V3.75A.75.75 0 0 1 10 3ZM4.25 15a.75.75 0 0 0 0 1.5h11.5a.75.75 0 0 0 0-1.5H4.25Z" clip-rule="evenodd" />
+        </svg>
+        Télécharger l'application
+    </button>
+    <div x-show="showIOSHelp" x-cloak x-transition class="max-w-xs rounded-xl2 bg-white p-4 text-sm text-slate-700 shadow-premium">
+        Appuyez sur <strong>Partager</strong> puis <strong>« Sur l'écran d'accueil »</strong> pour installer DokNova.
+        <button type="button" @click="showIOSHelp = false" class="ml-2 text-slate-400 hover:text-slate-600" aria-label="Fermer">✕</button>
+    </div>
+</div>

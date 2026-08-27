@@ -1,0 +1,38 @@
+{% extends "layouts/layout_patient.html" %}
+{% block topbar_title %}Tableau de bord{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold text-slate-900">Bonjour {{ request.user.first_name|default:request.user.email }}</h1>
+<p class="mt-1 text-sm text-slate-500">Voici un aperçu de votre espace santé.</p>
+
+<div class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-3">
+    <div class="card">
+        <p class="text-sm text-slate-500">Rendez-vous à venir</p>
+        <p class="mt-2 text-3xl font-bold text-medical-700">{{ upcoming_appointments|length }}</p>
+    </div>
+    <div class="card">
+        <p class="text-sm text-slate-500">Notifications non lues</p>
+        <p class="mt-2 text-3xl font-bold text-trust-700">{{ unread_notifications }}</p>
+    </div>
+    <a href="{% url 'appointments:booking_wizard' %}" class="card flex flex-col justify-center bg-medical-600 text-white transition hover:bg-medical-700">
+        <p class="text-base font-semibold">Prendre un nouveau rendez-vous</p>
+        <p class="mt-1 text-sm text-medical-100">Réservez en quelques clics →</p>
+    </a>
+</div>
+
+<div class="mt-10">
+    <h2 class="text-lg font-semibold text-slate-900">Vos prochains rendez-vous</h2>
+    <div class="mt-4 space-y-3">
+        {% for appointment in upcoming_appointments %}
+        <a href="{% url 'appointments:appointment_detail' pk=appointment.pk %}" class="card flex items-center justify-between hover:shadow-lg">
+            <div>
+                <p class="text-sm font-semibold text-slate-900">{{ appointment.professional.user.get_full_name }}</p>
+                <p class="text-sm text-slate-500">{{ appointment.start_at|date:"l d F Y à H:i" }}</p>
+            </div>
+            {% include "components/badge_status.html" with status=appointment.status status_display=appointment.get_status_display %}
+        </a>
+        {% empty %}
+        {% include "components/empty_state.html" with title="Aucun rendez-vous à venir" description="Prenez rendez-vous avec un professionnel de santé dès maintenant." %}
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

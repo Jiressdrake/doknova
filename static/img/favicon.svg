@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <defs>
+    <clipPath id="fav-left"><rect x="0" y="0" width="16" height="32"/></clipPath>
+    <clipPath id="fav-right"><rect x="16" y="0" width="16" height="32"/></clipPath>
+  </defs>
+  <circle cx="16" cy="16" r="15" fill="#17356D" clip-path="url(#fav-left)"/>
+  <circle cx="16" cy="16" r="15" fill="#FF6A00" clip-path="url(#fav-right)"/>
+  <text x="16" y="23" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="20" text-anchor="middle" fill="#ffffff">D</text>
+</svg>

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Téléconsultation — DokNova{% endblock %}
+{% block body %}
+<div
+    class="flex h-screen flex-col bg-slate-900"
+    x-data="teleconsultationRoom('{{ session.room_token }}', {{ is_initiator|yesno:'true,false' }})"
+>
+    <header class="flex items-center justify-between border-b border-slate-800 px-6 py-4">
+        <div class="flex items-center gap-3">
+            <span class="text-lg font-semibold text-white">DokNova — Téléconsultation</span>
+            <span
+                class="badge"
+                :class="connected ? 'bg-medical-600 text-white' : 'bg-slate-700 text-slate-300'"
+                x-text="connected ? 'Connecté' : 'Connexion...'"
+            ></span>
+        </div>
+        <a href="{% url 'appointments:appointment_detail' pk=session.appointment.pk %}" class="text-sm text-slate-300 hover:text-white">Quitter</a>
+    </header>
+
+    <div class="flex flex-1 overflow-hidden">
+        <div class="relative flex flex-1 items-center justify-center bg-black">
+            <video x-ref="remoteVideo" autoplay playsinline class="h-full w-full object-contain"></video>
+            <video x-ref="localVideo" autoplay playsinline muted class="absolute bottom-4 right-4 h-32 w-48 rounded-lg border border-slate-700 object-cover"></video>
+
+            <div class="absolute bottom-6 left-1/2 flex -translate-x-1/2 gap-3">
+                <button type="button" class="rounded-full bg-slate-800 p-3 text-white hover:bg-slate-700" @click="toggleMute()">
+                    <span x-text="muted ? 'Activer micro' : 'Couper micro'"></span>
+                </button>
+                <button type="button" class="rounded-full bg-slate-800 p-3 text-white hover:bg-slate-700" @click="toggleCamera()">
+                    <span x-text="cameraOff ? 'Activer caméra' : 'Couper caméra'"></span>
+                </button>
+                <button type="button" class="rounded-full bg-red-600 px-5 py-3 text-white hover:bg-red-700" @click="endCall()">
+                    Terminer
+                </button>
+            </div>
+        </div>
+
+        <aside class="flex w-80 flex-col border-l border-slate-800 bg-slate-950">
+            <div class="border-b border-slate-800 p-4">
+                <p class="text-sm font-semibold text-white">Documents</p>
+                <form method="post" action="{% url 'teleconsultation:document_upload' room_token=session.room_token %}" enctype="multipart/form-data" class="mt-3 flex gap-2">
+                    {% csrf_token %}
+                    <input type="file" name="file" class="text-xs text-slate-300">
+                    <button type="submit" class="btn-secondary px-3 py-1.5 text-xs">Envoyer</button>
+                </form>
+                <ul class="mt-3 space-y-1 text-xs text-slate-400">
+                    {% for document in documents %}
+                    <li><a href="{% url 'teleconsultation:document_download' room_token=session.room_token pk=document.pk %}" class="hover:text-medical-400">{{ document.original_filename }}</a></li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="flex flex-1 flex-col overflow-hidden p-4">
+                <p class="text-sm font-semibold text-white">Discussion</p>
+                <div class="mt-3 flex-1 space-y-2 overflow-y-auto" x-ref="messageList">
+                    <template x-for="message in messages" :key="message.created_at">
+                        <div class="rounded-lg bg-slate-800 p-2 text-xs text-slate-200">
+                            <p class="font-medium text-slate-400" x-text="message.sender_name"></p>
+                            <p x-text="message.content"></p>
+                        </div>
+                    </template>
+                </div>
+                <form class="mt-3 flex gap-2" @submit.prevent="sendMessage()">
+                    <input type="text" x-model="draftMessage" class="input bg-slate-800 text-white" placeholder="Votre message">
+                    <button type="submit" class="btn-primary px-4 text-xs">Envoyer</button>
+                </form>
+            </div>
+        </aside>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/teleconsultation.js' %}"></script>
+{% endblock %}

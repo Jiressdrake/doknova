@@ -1,0 +1,8 @@
+{% extends "emails/base_email.html" %}
+{% block email_content %}
+<p>Bonjour {{ recipient.get_full_name|default:recipient.email }},</p>
+<p>{{ notification.body }}</p>
+<p style="text-align:center;margin:24px 0;">
+    <a href="{{ SITE_URL }}/rendez-vous/{{ notification.target_object_id }}/" style="background-color:#17356D;color:#ffffff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:bold;">Voir le rendez-vous</a>
+</p>
+{% endblock %}

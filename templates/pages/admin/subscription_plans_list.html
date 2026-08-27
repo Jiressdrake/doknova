@@ -1,0 +1,49 @@
+{% extends "layouts/layout_admin.html" %}
+{% block topbar_title %}Offres d'abonnement{% endblock %}
+{% block content %}
+<div class="flex items-center justify-between">
+    <h1 class="text-2xl font-bold text-slate-900">Offres d'abonnement</h1>
+    <div class="flex gap-3">
+        <a href="{% url 'dashboard:admin_subscription_plan_create' %}" class="btn-primary text-sm">+ Nouvelle offre</a>
+        <a href="{% url 'dashboard:admin_subscription_overview' %}" class="btn-ghost text-sm">← Vue d'ensemble</a>
+    </div>
+</div>
+<p class="mt-1 text-sm text-slate-500">Tarifs et fonctionnalités appliqués à tous les abonnés de chaque offre.</p>
+
+<div class="card mt-6 overflow-x-auto">
+    <table class="w-full text-left text-sm">
+        <thead>
+            <tr class="border-b border-slate-100 text-xs uppercase tracking-wide text-slate-400">
+                <th class="py-2 pr-4">Offre</th>
+                <th class="py-2 pr-4">Cible</th>
+                <th class="py-2 pr-4">Prix mensuel</th>
+                <th class="py-2 pr-4">Prix annuel</th>
+                <th class="py-2 pr-4">Fonctionnalités</th>
+                <th class="py-2 pr-4">Statut</th>
+                <th class="py-2">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for plan in plans %}
+            <tr class="border-b border-slate-50">
+                <td class="py-3 pr-4 font-medium text-slate-900">{{ plan.name }}</td>
+                <td class="py-3 pr-4 text-slate-500">{{ plan.get_target_display }}</td>
+                <td class="py-3 pr-4 text-slate-700">{{ plan.monthly_price }} {{ plan.currency }}</td>
+                <td class="py-3 pr-4 text-slate-700">{{ plan.annual_price|default:"—" }} {{ plan.currency }}</td>
+                <td class="py-3 pr-4 text-slate-500">{{ plan.features|length }} incluses</td>
+                <td class="py-3 pr-4">
+                    <span class="badge {% if plan.is_active %}bg-medical-100 text-medical-700{% else %}bg-slate-100 text-slate-500{% endif %}">
+                        {% if plan.is_active %}Active{% else %}Inactive{% endif %}
+                    </span>
+                </td>
+                <td class="py-3">
+                    <a href="{% url 'dashboard:admin_subscription_plan_edit' slug=plan.slug %}" class="text-xs font-medium text-medical-700 hover:underline">Modifier</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7" class="py-8 text-center text-sm text-slate-400">Aucune offre.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

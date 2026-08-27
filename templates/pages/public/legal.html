@@ -1,0 +1,12 @@
+{% extends "layouts/layout_public.html" %}
+{% block title %}{{ page_title }} — {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<section class="mx-auto max-w-3xl px-6 py-20 lg:px-8">
+    <h1 class="section-title">{{ page_title }}</h1>
+    <p class="mt-6 text-sm leading-7 text-slate-600">
+        Cette page sera complétée avec le contenu juridique définitif de DokNova avant l'ouverture publique de la plateforme.
+        Pour toute question relative à {{ page_title|lower }}, notre équipe reste disponible via la page
+        <a href="{% url 'core:contact' %}" class="font-medium text-medical-700 hover:underline">Contact</a>.
+    </p>
+</section>
+{% endblock %}

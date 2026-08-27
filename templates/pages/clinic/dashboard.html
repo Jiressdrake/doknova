@@ -1,0 +1,37 @@
+{% extends "layouts/layout_clinic.html" %}
+{% block topbar_title %}Tableau de bord{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold text-slate-900">{{ clinic.name }}</h1>
+
+<div class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-3">
+    <div class="card">
+        <p class="text-sm text-slate-500">Praticiens</p>
+        <p class="mt-2 text-3xl font-bold text-medical-700">{{ professional_count }}</p>
+    </div>
+    <div class="card">
+        <p class="text-sm text-slate-500">Membres d'équipe</p>
+        <p class="mt-2 text-3xl font-bold text-trust-700">{{ member_count }}</p>
+    </div>
+    <a href="{% url 'clinics:clinic_team' %}" class="card flex flex-col justify-center bg-trust-700 text-white transition hover:bg-trust-800">
+        <p class="text-base font-semibold">Gérer mon équipe</p>
+        <p class="mt-1 text-sm text-trust-100">Inviter un membre →</p>
+    </a>
+</div>
+
+<div class="mt-10">
+    <h2 class="text-lg font-semibold text-slate-900">Prochains rendez-vous</h2>
+    <div class="mt-4 space-y-3">
+        {% for appointment in upcoming_appointments %}
+        <div class="card flex items-center justify-between">
+            <div class="text-sm">
+                <p class="font-semibold text-slate-900">{{ appointment.professional.user.get_full_name }} — {{ appointment.patient.user.get_full_name }}</p>
+                <p class="text-slate-500">{{ appointment.start_at|date:"l d F Y à H:i" }}</p>
+            </div>
+            {% include "components/badge_status.html" with status=appointment.status status_display=appointment.get_status_display %}
+        </div>
+        {% empty %}
+        {% include "components/empty_state.html" with title="Aucun rendez-vous à venir" %}
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "layouts/layout_public.html" %}
+{% block content %}
+<section class="mx-auto max-w-5xl px-6 py-12 lg:px-8">
+    <div class="card flex flex-col gap-6 sm:flex-row sm:items-center">
+        {% if professional.user.avatar %}
+        <img src="{{ professional.user.avatar.url }}" alt="" class="h-20 w-20 shrink-0 rounded-full object-cover">
+        {% else %}
+        <span class="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-medical-100 text-2xl font-semibold text-medical-700">
+            {{ professional.user.first_name|first }}{{ professional.user.last_name|first }}
+        </span>
+        {% endif %}
+        <div class="flex-1">
+            <h1 class="text-2xl font-bold text-slate-900">{{ professional.user.get_full_name }}</h1>
+            <p class="text-slate-600">{{ professional.specialties.all|join:", " }}</p>
+            {% if professional.clinic %}
+            <p class="text-sm text-slate-500">{{ professional.clinic.name }} — {{ professional.clinic.city }}</p>
+            {% elif professional.city %}
+            <p class="text-sm text-slate-500">{% if professional.quartier %}{{ professional.quartier }}, {% endif %}{{ professional.city }}</p>
+            {% endif %}
+        </div>
+        <div class="text-right">
+            <p class="text-lg font-semibold text-medical-700">{{ professional.consultation_fee }} XAF</p>
+            {% if request.user.is_authenticated and request.user.is_patient %}
+                <a href="{% url 'appointments:booking_wizard' %}?step=calendar&professional={{ professional.pk }}" class="btn-primary mt-2">Prendre rendez-vous</a>
+                {% if can_message %}
+                <a href="{% url 'messaging:conversation_start' %}?professional={{ professional.slug }}" class="btn-outline mt-2">Envoyer un message</a>
+                {% endif %}
+            {% else %}
+                <a href="{% url 'accounts:login' %}" class="btn-primary mt-2">Se connecter pour réserver</a>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if professional.bio %}
+    <div class="card mt-6">
+        <h2 class="text-lg font-semibold text-slate-900">À propos</h2>
+        <p class="mt-2 text-sm leading-6 text-slate-600">{{ professional.bio }}</p>
+    </div>
+    {% endif %}
+
+    <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div class="card">
+            <h3 class="text-sm font-semibold text-slate-900">Modalités de consultation</h3>
+            <ul class="mt-2 space-y-1 text-sm text-slate-600">
+                {% if professional.accepts_in_person %}<li>Consultation au cabinet</li>{% endif %}
+                {% if professional.accepts_teleconsultation %}<li>Téléconsultation disponible</li>{% endif %}
+            </ul>
+        </div>
+        <div class="card">
+            <h3 class="text-sm font-semibold text-slate-900">Expérience</h3>
+            <p class="mt-2 text-sm text-slate-600">{{ professional.years_of_experience|default:"—" }} ans d'expérience</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

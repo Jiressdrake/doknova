@@ -1,0 +1,189 @@
+{% extends "layouts/layout_public.html" %}
+{% load static %}
+{% block content %}
+
+<section class="relative overflow-hidden bg-gradient-to-b from-medical-50/60 via-white to-white pb-16 pt-6 lg:pb-24 lg:pt-10">
+    <div class="mx-auto grid max-w-7xl grid-cols-1 items-center gap-14 px-6 lg:grid-cols-2 lg:gap-16 lg:px-8">
+        <div data-reveal>
+            <h1 class="text-5xl font-bold leading-[1.08] tracking-tight text-medical-950 sm:text-6xl">
+                Votre santé,<br><span class="text-trust-600">simplifiée.</span>
+            </h1>
+            <p class="mt-6 max-w-lg text-lg leading-8 text-slate-600">
+                Trouvez un professionnel de santé, prenez rendez-vous en quelques clics et bénéficiez d'une expérience de santé plus simple, plus rapide et plus accessible.
+            </p>
+            <div class="mt-9 flex flex-wrap gap-4">
+                <a href="{% url 'appointments:booking_wizard' %}" class="btn-accent px-7 py-3.5 text-base">Prendre rendez-vous</a>
+                <a href="{% url 'core:search' %}" class="btn-outline border-medical-700 px-7 py-3.5 text-base text-medical-700 hover:bg-medical-50">Trouver un professionnel</a>
+            </div>
+            <dl class="mt-14 grid grid-cols-3 gap-6 border-t border-slate-100 pt-8 text-center">
+                <div>
+                    <dt class="text-lg font-bold text-medical-900">24h/24</dt>
+                    <dd class="text-xs text-slate-500">Réservation en ligne</dd>
+                </div>
+                <div>
+                    <dt class="text-lg font-bold text-medical-900">100%</dt>
+                    <dd class="text-xs text-slate-500">Sécurisé</dd>
+                </div>
+                <div>
+                    <dt class="text-lg font-bold text-medical-900">Rappels</dt>
+                    <dd class="text-xs text-slate-500">Automatiques</dd>
+                </div>
+            </dl>
+        </div>
+
+        <div class="relative" data-reveal data-reveal-delay="150">
+            <div class="relative overflow-hidden rounded-[2rem] shadow-premium ring-1 ring-slate-900/5">
+                <img src="{% static 'img/heronova.avif' %}" alt="Professionnel de santé DokNova" class="h-[420px] w-full object-cover sm:h-[480px] lg:h-[560px]">
+                <div class="absolute inset-0 bg-gradient-to-t from-medical-950/25 via-transparent to-transparent"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="services" class="mx-auto max-w-7xl px-6 py-24 lg:px-8">
+    <div class="mx-auto max-w-2xl text-center" data-reveal>
+        <h2 class="section-title">Tout ce dont vous avez besoin pour mieux gérer votre santé</h2>
+    </div>
+    <div class="mt-14 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="card transition-shadow hover:shadow-lg" data-reveal data-reveal-delay="0">
+            <span class="flex h-12 w-12 items-center justify-center rounded-xl bg-medical-50 text-medical-700">
+                {% include "components/icon.html" with name="calendar-check" class="h-6 w-6" %}
+            </span>
+            <h3 class="mt-5 text-base font-semibold text-slate-900">Prendre rendez-vous</h3>
+            <p class="mt-2 text-sm leading-6 text-slate-500">Réservez facilement votre consultation auprès du professionnel de votre choix.</p>
+            <span class="mt-4 block h-1 w-8 rounded-full bg-trust-500"></span>
+        </div>
+        <div class="card transition-shadow hover:shadow-lg" data-reveal data-reveal-delay="80">
+            <span class="flex h-12 w-12 items-center justify-center rounded-xl bg-trust-50 text-trust-600">
+                {% include "components/icon.html" with name="video" class="h-6 w-6" %}
+            </span>
+            <h3 class="mt-5 text-base font-semibold text-slate-900">Téléconsultation</h3>
+            <p class="mt-2 text-sm leading-6 text-slate-500">Consultez à distance lorsque cela est possible.</p>
+            <span class="mt-4 block h-1 w-8 rounded-full bg-medical-700"></span>
+        </div>
+        <div class="card transition-shadow hover:shadow-lg" data-reveal data-reveal-delay="160">
+            <span class="flex h-12 w-12 items-center justify-center rounded-xl bg-medical-50 text-medical-700">
+                {% include "components/icon.html" with name="bell" class="h-6 w-6" %}
+            </span>
+            <h3 class="mt-5 text-base font-semibold text-slate-900">Rappels de rendez-vous</h3>
+            <p class="mt-2 text-sm leading-6 text-slate-500">Recevez des rappels afin de ne plus oublier vos consultations.</p>
+            <span class="mt-4 block h-1 w-8 rounded-full bg-trust-500"></span>
+        </div>
+        <div class="card transition-shadow hover:shadow-lg" data-reveal data-reveal-delay="240">
+            <span class="flex h-12 w-12 items-center justify-center rounded-xl bg-trust-50 text-trust-600">
+                {% include "components/icon.html" with name="users" class="h-6 w-6" %}
+            </span>
+            <h3 class="mt-5 text-base font-semibold text-slate-900">Professionnels de santé</h3>
+            <p class="mt-2 text-sm leading-6 text-slate-500">Trouvez facilement des professionnels adaptés à vos besoins.</p>
+            <span class="mt-4 block h-1 w-8 rounded-full bg-medical-700"></span>
+        </div>
+    </div>
+</section>
+
+<section id="comment-ca-marche" class="bg-slate-50/60 py-24">
+    <div class="mx-auto max-w-7xl px-6 lg:px-8">
+        <div class="mx-auto max-w-2xl text-center" data-reveal>
+            <h2 class="section-title">Comment ça marche</h2>
+        </div>
+        <div class="relative mt-16 grid grid-cols-1 gap-12 sm:grid-cols-3 sm:gap-8">
+            <div class="pointer-events-none absolute left-0 right-0 top-6 hidden h-px bg-gradient-to-r from-transparent via-trust-300 to-transparent sm:block"></div>
+            <div class="relative text-center" data-reveal data-reveal-delay="0">
+                <span class="relative z-10 mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-white text-sm font-bold text-trust-600 shadow-premium ring-1 ring-trust-200">01</span>
+                <h3 class="mt-5 text-base font-semibold text-slate-900">Recherchez</h3>
+                <p class="mt-2 text-sm leading-6 text-slate-500">Trouvez votre professionnel ou votre spécialité.</p>
+            </div>
+            <div class="relative text-center" data-reveal data-reveal-delay="120">
+                <span class="relative z-10 mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-white text-sm font-bold text-trust-600 shadow-premium ring-1 ring-trust-200">02</span>
+                <h3 class="mt-5 text-base font-semibold text-slate-900">Réservez</h3>
+                <p class="mt-2 text-sm leading-6 text-slate-500">Choisissez le créneau qui vous convient.</p>
+            </div>
+            <div class="relative text-center" data-reveal data-reveal-delay="240">
+                <span class="relative z-10 mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-white text-sm font-bold text-trust-600 shadow-premium ring-1 ring-trust-200">03</span>
+                <h3 class="mt-5 text-base font-semibold text-slate-900">Consultez</h3>
+                <p class="mt-2 text-sm leading-6 text-slate-500">Rendez-vous en cabinet ou à distance.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="pour-professionnels" class="bg-medical-950 py-24">
+    <div class="mx-auto grid max-w-7xl grid-cols-1 items-center gap-14 px-6 lg:grid-cols-2 lg:px-8">
+        <div data-reveal>
+            <h2 class="text-3xl font-bold leading-tight text-white sm:text-4xl">Les professionnels de santé ont aussi leur espace.</h2>
+            <p class="mt-5 max-w-lg text-base leading-7 text-medical-100/80">
+                DokNova simplifie la gestion des rendez-vous et permet aux professionnels de santé de consacrer davantage de temps à leurs patients.
+            </p>
+            <a href="{% url 'subscriptions:pricing' %}" class="btn-accent mt-8 inline-flex px-7 py-3.5 text-base">Découvrir DokNova pour les professionnels</a>
+        </div>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2" data-reveal data-reveal-delay="150">
+            <div class="flex items-center gap-3 rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-trust-500/20 text-trust-400">{% include "components/icon.html" with name="calendar" class="h-5 w-5" %}</span>
+                <p class="text-sm font-medium text-white">Gestion de l'agenda</p>
+            </div>
+            <div class="flex items-center gap-3 rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-trust-500/20 text-trust-400">{% include "components/icon.html" with name="calendar-check" class="h-5 w-5" %}</span>
+                <p class="text-sm font-medium text-white">Gestion des rendez-vous</p>
+            </div>
+            <div class="flex items-center gap-3 rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-trust-500/20 text-trust-400">{% include "components/icon.html" with name="video" class="h-5 w-5" %}</span>
+                <p class="text-sm font-medium text-white">Téléconsultation</p>
+            </div>
+            <div class="flex items-center gap-3 rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-trust-500/20 text-trust-400">{% include "components/icon.html" with name="bell" class="h-5 w-5" %}</span>
+                <p class="text-sm font-medium text-white">Rappels automatiques</p>
+            </div>
+            <div class="flex items-center gap-3 rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-trust-500/20 text-trust-400">{% include "components/icon.html" with name="users" class="h-5 w-5" %}</span>
+                <p class="text-sm font-medium text-white">Gestion des patients</p>
+            </div>
+            <div class="flex items-center gap-3 rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-trust-500/20 text-trust-400">{% include "components/icon.html" with name="trending-up" class="h-5 w-5" %}</span>
+                <p class="text-sm font-medium text-white">Moins de rendez-vous manqués</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mx-auto max-w-7xl px-6 py-24 lg:px-8">
+    <div class="mx-auto max-w-2xl text-center" data-reveal>
+        <h2 class="section-title">Une expérience de santé pensée pour vous</h2>
+    </div>
+    <div class="mt-14 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="text-center" data-reveal data-reveal-delay="0">
+            <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-medical-50 text-medical-700">{% include "components/icon.html" with name="check-circle" class="h-6 w-6" %}</span>
+            <h3 class="mt-4 text-base font-semibold text-slate-900">Simple</h3>
+            <p class="mt-2 text-sm leading-6 text-slate-500">Prenez rendez-vous sans appels interminables.</p>
+        </div>
+        <div class="text-center" data-reveal data-reveal-delay="80">
+            <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-trust-50 text-trust-600">{% include "components/icon.html" with name="map-pin" class="h-6 w-6" %}</span>
+            <h3 class="mt-4 text-base font-semibold text-slate-900">Accessible</h3>
+            <p class="mt-2 text-sm leading-6 text-slate-500">Accédez facilement aux professionnels de santé.</p>
+        </div>
+        <div class="text-center" data-reveal data-reveal-delay="160">
+            <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-medical-50 text-medical-700">{% include "components/icon.html" with name="shield" class="h-6 w-6" %}</span>
+            <h3 class="mt-4 text-base font-semibold text-slate-900">Sécurisée</h3>
+            <p class="mt-2 text-sm leading-6 text-slate-500">Vos données sont traitées avec le plus haut niveau d'attention.</p>
+        </div>
+        <div class="text-center" data-reveal data-reveal-delay="240">
+            <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-trust-50 text-trust-600">{% include "components/icon.html" with name="users" class="h-6 w-6" %}</span>
+            <h3 class="mt-4 text-base font-semibold text-slate-900">Humaine</h3>
+            <p class="mt-2 text-sm leading-6 text-slate-500">La technologie au service de la relation patients-professionnels.</p>
+        </div>
+    </div>
+</section>
+
+<section class="relative overflow-hidden bg-gradient-to-br from-medical-950 via-medical-800 to-medical-700 py-24">
+    <div class="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-trust-500/20 blur-3xl"></div>
+    <div class="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-trust-500/10 blur-3xl"></div>
+    <div class="relative mx-auto max-w-3xl px-6 text-center lg:px-8" data-reveal>
+        <h2 class="text-3xl font-bold text-white sm:text-4xl">Votre santé mérite une meilleure expérience.</h2>
+        <p class="mt-4 text-lg text-medical-100/80">Avec DokNova, simplifiez votre parcours de santé dès aujourd'hui.</p>
+        <a href="{% url 'appointments:booking_wizard' %}" class="btn-accent mt-8 inline-flex px-8 py-3.5 text-base">Prendre rendez-vous</a>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/reveal.js' %}" defer></script>
+{% endblock %}

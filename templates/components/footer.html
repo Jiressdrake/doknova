@@ -1,0 +1,49 @@
+{% load static %}
+<footer class="border-t border-slate-100 bg-white">
+    <div class="mx-auto max-w-7xl px-6 py-16 lg:px-8">
+        <div class="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-5">
+            <div class="lg:col-span-2">
+                <a href="{% url 'core:home' %}" class="flex items-center gap-2.5">
+                    <img src="{% static 'img/logo-mark.svg' %}" alt="DokNova" class="h-9 w-9">
+                    <span class="text-xl font-bold tracking-tight text-medical-900">DokNova</span>
+                </a>
+                <p class="mt-1 text-xs font-semibold uppercase tracking-wide text-trust-600">Plateforme de santé numérique</p>
+                <p class="mt-4 max-w-xs text-sm leading-6 text-slate-500">
+                    La santé, simplifiée. DokNova connecte patients et professionnels de santé pour des soins plus accessibles, plus rapides et plus humains.
+                </p>
+            </div>
+            <div>
+                <h3 class="text-sm font-semibold text-slate-900">Patients</h3>
+                <ul class="mt-4 space-y-2.5 text-sm text-slate-500">
+                    <li><a href="{% url 'core:search' %}" class="transition-colors hover:text-medical-700">Trouver un professionnel</a></li>
+                    <li><a href="{% url 'appointments:booking_wizard' %}" class="transition-colors hover:text-medical-700">Prendre rendez-vous</a></li>
+                    <li><a href="{% url 'core:home' %}#comment-ca-marche" class="transition-colors hover:text-medical-700">Téléconsultation</a></li>
+                </ul>
+            </div>
+            <div>
+                <h3 class="text-sm font-semibold text-slate-900">Professionnels</h3>
+                <ul class="mt-4 space-y-2.5 text-sm text-slate-500">
+                    <li><a href="{% url 'accounts:register_professional' %}" class="transition-colors hover:text-medical-700">Rejoindre DokNova</a></li>
+                    <li><a href="{% url 'subscriptions:pricing' %}" class="transition-colors hover:text-medical-700">Solutions pour cabinets</a></li>
+                    <li><a href="{% url 'accounts:register_clinic' %}" class="transition-colors hover:text-medical-700">Solutions pour cliniques</a></li>
+                </ul>
+            </div>
+            <div>
+                <h3 class="text-sm font-semibold text-slate-900">DokNova</h3>
+                <ul class="mt-4 space-y-2.5 text-sm text-slate-500">
+                    <li><a href="{% url 'core:about' %}" class="transition-colors hover:text-medical-700">À propos</a></li>
+                    <li><a href="{% url 'core:contact' %}" class="transition-colors hover:text-medical-700">Contact</a></li>
+                    <li><a href="{% url 'core:faq' %}" class="transition-colors hover:text-medical-700">FAQ</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="mt-14 flex flex-col gap-4 border-t border-slate-100 pt-8 sm:flex-row sm:items-center sm:justify-between">
+            <p class="text-xs text-slate-400">&copy; {% now "Y" %} DokNova. Tous droits réservés.</p>
+            <ul class="flex flex-wrap gap-x-6 gap-y-2 text-xs text-slate-400">
+                <li><a href="{% url 'core:legal_notice' %}" class="transition-colors hover:text-medical-700">Mentions légales</a></li>
+                <li><a href="{% url 'core:privacy_policy' %}" class="transition-colors hover:text-medical-700">Politique de confidentialité</a></li>
+                <li><a href="{% url 'core:terms_of_use' %}" class="transition-colors hover:text-medical-700">Conditions d'utilisation</a></li>
+            </ul>
+        </div>
+    </div>
+</footer>

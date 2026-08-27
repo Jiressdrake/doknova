@@ -1,0 +1,14 @@
+<nav class="fixed inset-x-0 bottom-0 z-40 flex items-stretch justify-around border-t border-slate-100 bg-white/95 backdrop-blur-md shadow-premium lg:hidden" style="padding-bottom: env(safe-area-inset-bottom);">
+    <a href="{% url 'core:home' %}" class="flex flex-1 flex-col items-center justify-center gap-1 px-1 py-2.5 text-center text-[11px] font-medium leading-tight {% if request.resolver_match.url_name == 'home' %}text-medical-700{% else %}text-slate-500{% endif %}">
+        {% include "components/icon.html" with name="home" class="h-5 w-5" %}
+        <span>Accueil</span>
+    </a>
+    <a href="{% url 'core:search' %}" class="flex flex-1 flex-col items-center justify-center gap-1 px-1 py-2.5 text-center text-[11px] font-medium leading-tight {% if request.resolver_match.url_name == 'search' %}text-medical-700{% else %}text-slate-500{% endif %}">
+        {% include "components/icon.html" with name="search" class="h-5 w-5" %}
+        <span>Trouver un professionnel</span>
+    </a>
+    <a href="{% if request.user.is_authenticated %}{% url 'dashboard:redirect' %}{% else %}{% url 'accounts:login' %}{% endif %}" class="flex flex-1 flex-col items-center justify-center gap-1 px-1 py-2.5 text-center text-[11px] font-medium leading-tight text-slate-500">
+        {% include "components/icon.html" with name="user" class="h-5 w-5" %}
+        <span>Mon profil</span>
+    </a>
+</nav>

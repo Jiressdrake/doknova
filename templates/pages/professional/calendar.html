@@ -1,0 +1,20 @@
+{% extends "layouts/layout_professional.html" %}
+{% block topbar_title %}Agenda{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold text-slate-900">Mon agenda</h1>
+<p class="mt-1 text-sm text-slate-500">Vos rendez-vous confirmés et en attente, à venir.</p>
+
+<div class="mt-6 space-y-3">
+    {% for appointment in appointments %}
+    <a href="{% url 'appointments:appointment_detail' pk=appointment.pk %}" class="card flex items-center justify-between hover:shadow-lg">
+        <div>
+            <p class="text-sm font-semibold text-slate-900">{{ appointment.patient.user.get_full_name }}</p>
+            <p class="text-sm text-slate-500">{{ appointment.start_at|date:"l d F Y à H:i" }} · {{ appointment.get_location_type_display }}</p>
+        </div>
+        {% include "components/badge_status.html" with status=appointment.status status_display=appointment.get_status_display %}
+    </a>
+    {% empty %}
+    {% include "components/empty_state.html" with title="Aucun rendez-vous à venir" %}
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "layouts/layout_professional.html" %}
+{% block topbar_title %}Fiche patient{% endblock %}
+{% block content %}
+<div class="card flex items-center justify-between">
+    <div>
+        <h1 class="text-xl font-bold text-slate-900">{{ patient.user.get_full_name }}</h1>
+        <p class="text-sm text-slate-500">{{ patient.user.email }}</p>
+    </div>
+    <a href="{% url 'messaging:conversation_start' %}?patient={{ patient.pk }}" class="btn-primary text-sm">Envoyer un message</a>
+</div>
+
+<div class="mt-6">
+    <h2 class="text-lg font-semibold text-slate-900">Historique des rendez-vous</h2>
+    <div class="mt-4 space-y-3">
+        {% for appointment in appointments %}
+        <a href="{% url 'appointments:appointment_detail' pk=appointment.pk %}" class="card flex items-center justify-between hover:shadow-lg">
+            <p class="text-sm text-slate-700">{{ appointment.start_at|date:"l d F Y à H:i" }}</p>
+            {% include "components/badge_status.html" with status=appointment.status status_display=appointment.get_status_display %}
+        </a>
+        {% empty %}
+        {% include "components/empty_state.html" with title="Aucun rendez-vous avec ce patient" %}
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

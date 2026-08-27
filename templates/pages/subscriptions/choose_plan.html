@@ -1,0 +1,42 @@
+{% extends base_layout %}
+{% load dict_extras %}
+{% block topbar_title %}Choisir une offre{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold text-slate-900">Choisir une offre</h1>
+
+<form method="post" class="mt-6">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+    <div class="rounded-lg bg-red-50 p-3 text-sm text-red-700 mb-4">{{ form.non_field_errors.0 }}</div>
+    {% endif %}
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        {% for plan in form.fields.plan.queryset %}
+        <label class="cursor-pointer">
+            <input type="radio" name="plan" value="{{ plan.pk }}" class="sr-only peer" required>
+            <div class="card peer-checked:border-medical-600 peer-checked:border-2 peer-checked:bg-medical-50 transition">
+                <p class="text-sm font-bold text-slate-900">{{ plan.name }}</p>
+                <p class="mt-1 text-2xl font-bold text-medical-700">{{ plan.monthly_price }} <span class="text-sm text-slate-500">XAF/mois</span></p>
+                <p class="mt-2 text-xs text-slate-500">{{ plan.description }}</p>
+                <ul class="mt-3 space-y-1 text-xs text-slate-600">
+                    {% for fk in plan.features %}
+                    <li class="flex items-center gap-1">
+                        <span class="text-medical-600">✓</span> {{ features|get_item:fk|default:fk }}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </label>
+        {% endfor %}
+    </div>
+
+    <div class="mt-6 flex gap-4">
+        <div>
+            <label class="label">Période de facturation</label>
+            {{ form.billing_period }}
+        </div>
+    </div>
+
+    <button type="submit" class="btn-primary mt-6">Continuer vers le paiement →</button>
+</form>
+{% endblock %}

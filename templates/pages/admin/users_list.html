@@ -1,0 +1,75 @@
+{% extends "layouts/layout_admin.html" %}
+{% block topbar_title %}Utilisateurs{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3">
+    <h1 class="text-2xl font-bold text-slate-900">Gestion des utilisateurs</h1>
+    <a href="{% url 'dashboard:admin_user_create_choose' %}" class="btn-primary">Créer un utilisateur</a>
+</div>
+
+<form method="get" class="card mt-6 grid grid-cols-1 gap-4 sm:grid-cols-4">
+    <div class="sm:col-span-2">
+        <label class="label" for="q">Recherche</label>
+        <input type="text" id="q" name="q" value="{{ query }}" class="input" placeholder="Email, nom...">
+    </div>
+    <div>
+        <label class="label" for="role">Rôle</label>
+        <select id="role" name="role" class="input">
+            <option value="">Tous</option>
+            {% for value, label in roles %}
+            <option value="{{ value }}" {% if role == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div>
+        <label class="label" for="status">Statut</label>
+        <select id="status" name="status" class="input">
+            <option value="">Tous</option>
+            <option value="active" {% if status == "active" %}selected{% endif %}>Actif</option>
+            <option value="suspended" {% if status == "suspended" %}selected{% endif %}>Suspendu</option>
+        </select>
+    </div>
+    <div class="sm:col-span-4">
+        <button type="submit" class="btn-primary">Filtrer</button>
+    </div>
+</form>
+
+<div class="card mt-6 overflow-x-auto">
+    <table class="w-full text-left text-sm">
+        <thead>
+            <tr class="border-b border-slate-100 text-xs uppercase tracking-wide text-slate-400">
+                <th class="py-2 pr-4">Utilisateur</th>
+                <th class="py-2 pr-4">Rôle</th>
+                <th class="py-2 pr-4">Statut</th>
+                <th class="py-2 pr-4">Inscrit le</th>
+                <th class="py-2"></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user_obj in users %}
+            <tr class="border-b border-slate-50">
+                <td class="py-3 pr-4">
+                    <p class="font-medium text-slate-900">{{ user_obj.get_full_name|default:"—" }}</p>
+                    <p class="text-xs text-slate-500">{{ user_obj.email }}</p>
+                </td>
+                <td class="py-3 pr-4 text-slate-600">{{ user_obj.get_role_display }}</td>
+                <td class="py-3 pr-4">
+                    {% if user_obj.is_active %}
+                    <span class="badge bg-medical-100 text-medical-700">Actif</span>
+                    {% else %}
+                    <span class="badge bg-slate-200 text-slate-700">Suspendu</span>
+                    {% endif %}
+                </td>
+                <td class="py-3 pr-4 text-slate-500">{{ user_obj.date_joined|date:"d/m/Y" }}</td>
+                <td class="py-3 text-right">
+                    <a href="{% url 'dashboard:admin_user_detail' pk=user_obj.pk %}" class="text-sm font-medium text-medical-700 hover:underline">Gérer</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="py-8 text-center text-sm text-slate-400">Aucun utilisateur trouvé.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% include "components/pagination.html" with page_obj=page_obj %}
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "layouts/layout_admin.html" %}
+{% block topbar_title %}Établissements{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3">
+    <h1 class="text-2xl font-bold text-slate-900">Établissements</h1>
+    <a href="{% url 'dashboard:admin_clinic_create' %}" class="btn-primary">Nouvel établissement</a>
+</div>
+
+<div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    {% for clinic in clinics %}
+    <div class="card">
+        <p class="text-sm font-semibold text-slate-900">{{ clinic.name }}</p>
+        <p class="text-xs text-slate-500">{{ clinic.city }}</p>
+        <p class="mt-2 text-xs text-slate-400">Propriétaire : {{ clinic.owner.email }}</p>
+        <span class="badge mt-3 {% if clinic.is_active %}bg-medical-100 text-medical-700{% else %}bg-slate-200 text-slate-700{% endif %}">
+            {% if clinic.is_active %}Actif{% else %}Inactif{% endif %}
+        </span>
+    </div>
+    {% empty %}
+    {% include "components/empty_state.html" with title="Aucun établissement" %}
+    {% endfor %}
+</div>
+
+{% include "components/pagination.html" with page_obj=page_obj %}
+{% endblock %}

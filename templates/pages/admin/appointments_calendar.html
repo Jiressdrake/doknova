@@ -1,0 +1,55 @@
+{% extends "layouts/layout_admin.html" %}
+{% load dict_extras %}
+{% block topbar_title %}Rendez-vous{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3">
+    <h1 class="text-2xl font-bold text-slate-900">Calendrier des rendez-vous</h1>
+    <a href="{% url 'appointments:appointment_list' %}" class="text-sm font-medium text-medical-700 hover:underline">Vue liste détaillée →</a>
+</div>
+
+<div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
+    <div class="card lg:col-span-2">
+        <div class="flex items-center justify-between">
+            <a href="?month={{ prev_month }}" class="btn-ghost">&larr;</a>
+            <p class="text-sm font-semibold text-slate-900">{{ year }}-{{ month }}</p>
+            <a href="?month={{ next_month }}" class="btn-ghost">&rarr;</a>
+        </div>
+        <div class="mt-4 grid grid-cols-7 gap-2 text-center text-xs font-medium text-slate-400">
+            <span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span>
+        </div>
+        <div class="mt-2 grid grid-cols-7 gap-2">
+            {% for day in month_days %}
+            {% if day.month == month %}
+            <a
+                href="?month={{ year }}-{{ month|stringformat:'02d' }}&date={{ day|date:'Y-m-d' }}"
+                class="flex flex-col items-center rounded-lg py-2 text-sm {% if day == selected_date %}bg-medical-600 text-white{% elif day == today %}bg-medical-50 text-medical-700{% else %}text-slate-700 hover:bg-slate-50{% endif %}"
+            >
+                {{ day.day }}
+                {% with day_count=counts_by_day|get_item:day %}
+                {% if day_count %}
+                <span class="mt-0.5 text-[10px] {% if day == selected_date %}text-white{% else %}text-medical-600{% endif %}">{{ day_count }}</span>
+                {% endif %}
+                {% endwith %}
+            </a>
+            {% else %}
+            <span></span>
+            {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 class="text-sm font-semibold text-slate-900">{{ selected_date|date:"l d F Y" }}</h2>
+        <div class="mt-4 space-y-2">
+            {% for appointment in day_appointments %}
+            <a href="{% url 'appointments:appointment_detail' pk=appointment.pk %}" class="block rounded-lg bg-slate-50 px-3 py-2 text-xs hover:bg-slate-100">
+                <p class="font-medium text-slate-900">{{ appointment.start_at|date:"H:i" }} — {{ appointment.patient.user.get_full_name }}</p>
+                <p class="text-slate-500">avec {{ appointment.professional.user.get_full_name }}</p>
+            </a>
+            {% empty %}
+            <p class="text-sm text-slate-400">Aucun rendez-vous ce jour.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

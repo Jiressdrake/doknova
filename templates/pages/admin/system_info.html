@@ -1,0 +1,78 @@
+{% extends "layouts/layout_admin.html" %}
+{% block topbar_title %}Système{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold text-slate-900">Informations système</h1>
+<p class="mt-1 text-sm text-slate-500">Configuration active de la plateforme (lecture seule).</p>
+
+<div class="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
+    <div class="card">
+        <h2 class="text-sm font-semibold text-slate-900">Configuration plateforme</h2>
+        <dl class="mt-4 space-y-2 text-sm">
+            <div class="flex justify-between border-b border-slate-50 pb-2">
+                <dt class="text-slate-500">Mode debug</dt>
+                <dd class="font-medium text-slate-900">{{ settings_info.debug }}</dd>
+            </div>
+            <div class="flex justify-between border-b border-slate-50 pb-2">
+                <dt class="text-slate-500">Fuseau horaire</dt>
+                <dd class="font-medium text-slate-900">{{ settings_info.time_zone }}</dd>
+            </div>
+            <div class="flex justify-between border-b border-slate-50 pb-2">
+                <dt class="text-slate-500">Provider paiement</dt>
+                <dd class="font-medium text-slate-900">{{ settings_info.payment_provider }}</dd>
+            </div>
+            <div class="flex justify-between border-b border-slate-50 pb-2">
+                <dt class="text-slate-500">Provider SMS</dt>
+                <dd class="font-medium text-slate-900">{{ settings_info.sms_provider }}</dd>
+            </div>
+            <div class="flex justify-between border-b border-slate-50 pb-2">
+                <dt class="text-slate-500">Backend email</dt>
+                <dd class="font-medium text-slate-900 text-right">{{ settings_info.email_backend }}</dd>
+            </div>
+            <div class="flex justify-between border-b border-slate-50 pb-2">
+                <dt class="text-slate-500">Cache</dt>
+                <dd class="font-medium text-slate-900 text-right">{{ settings_info.cache_backend }}</dd>
+            </div>
+            <div class="flex justify-between border-b border-slate-50 pb-2">
+                <dt class="text-slate-500">Celery (mode synchrone)</dt>
+                <dd class="font-medium text-slate-900">{{ settings_info.celery_eager }}</dd>
+            </div>
+            <div class="flex justify-between pb-2">
+                <dt class="text-slate-500">Base de données</dt>
+                <dd class="font-medium text-slate-900 text-right">{{ settings_info.database_engine }}</dd>
+            </div>
+        </dl>
+    </div>
+
+    <div class="space-y-6">
+        <div class="card">
+            <h2 class="text-sm font-semibold text-slate-900">Dernières connexions</h2>
+            <div class="mt-4 space-y-2">
+                {% for attempt in recent_logins %}
+                <div class="flex items-center justify-between text-xs">
+                    <span class="text-slate-600">{{ attempt.email }}</span>
+                    <span class="{% if attempt.success %}text-medical-700{% else %}text-red-600{% endif %}">
+                        {% if attempt.success %}Réussie{% else %}Échouée{% endif %} — {{ attempt.created_at|timesince }}
+                    </span>
+                </div>
+                {% empty %}
+                <p class="text-sm text-slate-400">Aucune connexion récente.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="text-sm font-semibold text-slate-900">Tentatives échouées récentes</h2>
+            <div class="mt-4 space-y-2">
+                {% for attempt in recent_failed_logins %}
+                <div class="flex items-center justify-between text-xs">
+                    <span class="text-slate-600">{{ attempt.email }} ({{ attempt.ip_address|default:"IP inconnue" }})</span>
+                    <span class="text-red-600">{{ attempt.created_at|timesince }}</span>
+                </div>
+                {% empty %}
+                <p class="text-sm text-slate-400">Aucun échec récent.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

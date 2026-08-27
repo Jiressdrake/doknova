@@ -1,0 +1,35 @@
+<div class="card">
+    <div class="flex items-center justify-between">
+        <div>
+            <p class="text-sm text-slate-500">{{ selected_date|date:"l d F Y" }}</p>
+            <p class="text-base font-semibold text-slate-900">{{ professional.user.get_full_name }}</p>
+        </div>
+        <button
+            type="button"
+            class="btn-ghost text-sm"
+            hx-get="{% url 'appointments:booking_wizard' %}?step=calendar&professional={{ professional.pk }}"
+            hx-target="#booking-wizard"
+            hx-push-url="true"
+        >
+            Changer de date
+        </button>
+    </div>
+
+    <div class="mt-6 grid grid-cols-3 gap-3 sm:grid-cols-4">
+        {% for slot in slots %}
+        <button
+            type="button"
+            class="rounded-lg border border-slate-200 py-2.5 text-sm font-medium text-slate-700 hover:border-medical-400 hover:text-medical-700"
+            hx-get="{% url 'appointments:booking_wizard' %}?step=confirm&professional={{ professional.pk }}&slot={{ slot.token }}"
+            hx-target="#booking-wizard"
+            hx-push-url="true"
+        >
+            {{ slot.start|date:"H:i" }}
+        </button>
+        {% empty %}
+        <div class="col-span-full">
+            {% include "components/empty_state.html" with title="Aucun créneau ce jour" description="Choisissez une autre date dans le calendrier." %}
+        </div>
+        {% endfor %}
+    </div>
+</div>

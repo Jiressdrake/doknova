@@ -1,0 +1,113 @@
+{% extends "layouts/layout_professional.html" %}
+{% load dict_extras %}
+{% block topbar_title %}Mon abonnement{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold text-slate-900">Mon abonnement</h1>
+
+{% if subscription %}
+<div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
+    <div class="card lg:col-span-2">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <p class="text-xs font-medium uppercase tracking-wide text-slate-400">Formule actuelle</p>
+                <p class="mt-1 text-xl font-bold text-slate-900">{{ subscription.plan.name }}</p>
+            </div>
+            {% if subscription.status == 'TRIAL' %}
+            <span class="badge bg-trust-100 text-trust-700">Essai gratuit — {{ subscription.days_remaining }} jour(s) restant(s)</span>
+            {% elif subscription.status == 'ACTIVE' %}
+            <span class="badge bg-medical-100 text-medical-700">Actif</span>
+            {% elif subscription.status == 'EXPIRED' %}
+            <span class="badge bg-red-100 text-red-700">Expiré</span>
+            {% elif subscription.status == 'CANCELLED' %}
+            <span class="badge bg-slate-200 text-slate-700">Annulé</span>
+            {% elif subscription.status == 'SUSPENDED' %}
+            <span class="badge bg-amber-100 text-amber-700">Suspendu</span>
+            {% endif %}
+        </div>
+
+        <dl class="mt-6 space-y-3 text-sm">
+            <div class="flex justify-between border-b border-slate-50 pb-2">
+                <dt class="text-slate-500">Prix mensuel</dt>
+                <dd class="font-medium text-slate-900">{{ subscription.plan.monthly_price }} {{ subscription.plan.currency }}</dd>
+            </div>
+            <div class="flex justify-between border-b border-slate-50 pb-2">
+                <dt class="text-slate-500">Expiration{% if subscription.status == 'TRIAL' %} / Fin d'essai{% endif %}</dt>
+                <dd class="font-medium text-slate-900">{{ subscription.current_period_end|date:"d/m/Y" }}</dd>
+            </div>
+            <div class="flex justify-between pb-2">
+                <dt class="text-slate-500">Renouvellement auto</dt>
+                <dd class="font-medium text-slate-900">{% if subscription.auto_renew %}Oui{% else %}Non{% endif %}</dd>
+            </div>
+        </dl>
+
+        <div class="mt-6 flex flex-wrap gap-3">
+            <a href="{% url 'subscriptions:choose' %}" class="btn-primary">{% if subscription.status == 'EXPIRED' or subscription.status == 'CANCELLED' %}Réactiver{% else %}Changer d'offre{% endif %}</a>
+            {% if subscription.status == 'TRIAL' or subscription.status == 'ACTIVE' %}
+            <form method="post" action="{% url 'subscriptions:cancel' %}" x-data x-on:submit="if(!confirm('Annuler votre abonnement ?')) $event.preventDefault()">
+                {% csrf_token %}
+                <button type="submit" class="btn-outline border-red-200 text-red-600 hover:border-red-400">Annuler l'abonnement</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 class="text-sm font-semibold text-slate-900">Fonctionnalités incluses</h2>
+        <ul class="mt-4 space-y-2 text-sm">
+            {% for feature_key, feature_label in features.items %}
+            <li class="flex items-center gap-2 {% if feature_key in subscription.plan.features %}text-slate-700{% else %}text-slate-300{% endif %}">
+                {% if feature_key in subscription.plan.features %}
+                <svg class="h-4 w-4 shrink-0 text-medical-600" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/></svg>
+                {% else %}
+                <svg class="h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="currentColor"><path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" /></svg>
+                {% endif %}
+                {{ feature_label }}
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+
+{% if invoices %}
+<div class="mt-10">
+    <h2 class="text-lg font-semibold text-slate-900">Historique de facturation</h2>
+    <div class="card mt-4 overflow-x-auto">
+        <table class="w-full text-left text-sm">
+            <thead>
+                <tr class="border-b border-slate-100 text-xs uppercase tracking-wide text-slate-400">
+                    <th class="py-2 pr-4">Facture</th>
+                    <th class="py-2 pr-4">Période</th>
+                    <th class="py-2 pr-4">Montant</th>
+                    <th class="py-2">Statut</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for invoice in invoices %}
+                <tr class="border-b border-slate-50">
+                    <td class="py-3 pr-4">
+                        <a href="{% url 'subscriptions:invoice_detail' pk=invoice.pk %}" class="font-medium text-medical-700 hover:underline">{{ invoice.invoice_number }}</a>
+                    </td>
+                    <td class="py-3 pr-4 text-slate-600">{{ invoice.billing_period_start|date:"d/m/Y" }} — {{ invoice.billing_period_end|date:"d/m/Y" }}</td>
+                    <td class="py-3 pr-4 font-medium text-slate-900">{{ invoice.amount }} {{ invoice.currency }}</td>
+                    <td class="py-3">
+                        <span class="badge {% if invoice.status == 'PAID' %}bg-medical-100 text-medical-700{% elif invoice.status == 'ISSUED' %}bg-amber-100 text-amber-700{% else %}bg-slate-100 text-slate-600{% endif %}">
+                            {{ invoice.get_status_display }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+{% else %}
+<div class="mt-8">
+    {% include "components/empty_state.html" with title="Aucun abonnement" description="Votre compte ne dispose pas encore d'abonnement actif. Choisissez une offre pour accéder à toutes les fonctionnalités." %}
+    <div class="mt-6 text-center">
+        <a href="{% url 'subscriptions:choose' %}" class="btn-primary">Voir les offres</a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

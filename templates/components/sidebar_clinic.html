@@ -1,0 +1,24 @@
+<nav class="flex h-full flex-col gap-1 px-4 py-6">
+    <a href="{% url 'core:home' %}" class="mb-6 px-2 text-xl font-bold text-medical-700">DokNova</a>
+
+    <a href="{% url 'dashboard:clinic_dashboard' %}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium {% if request.resolver_match.url_name == 'clinic_dashboard' %}bg-medical-50 text-medical-700{% else %}text-slate-600 hover:bg-slate-50{% endif %}">
+        Tableau de bord
+    </a>
+    <a href="{% url 'clinics:clinic_team' %}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium {% if request.resolver_match.url_name == 'clinic_team' %}bg-medical-50 text-medical-700{% else %}text-slate-600 hover:bg-slate-50{% endif %}">
+        Équipe
+    </a>
+    <a href="{% url 'clinics:clinic_planning' %}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium {% if request.resolver_match.url_name == 'clinic_planning' %}bg-medical-50 text-medical-700{% else %}text-slate-600 hover:bg-slate-50{% endif %}">
+        Planning
+    </a>
+    <a href="{% url 'clinics:clinic_services' %}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium {% if 'service' in request.resolver_match.url_name %}bg-medical-50 text-medical-700{% else %}text-slate-600 hover:bg-slate-50{% endif %}">
+        Services
+    </a>
+    <a href="{% url 'notifications:list' %}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50">
+        Notifications
+    </a>
+    <div class="mt-4 border-t border-slate-100 pt-4">
+        <a href="{% url 'clinics:clinic_subscription_management' %}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium {% if request.resolver_match.url_name == 'clinic_subscription_management' %}bg-medical-50 text-medical-700{% else %}text-slate-600 hover:bg-slate-50{% endif %}">
+            Abonnement
+        </a>
+    </div>
+</nav>

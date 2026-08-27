@@ -1,0 +1,26 @@
+{% extends "layouts/layout_public.html" %}
+{% block content %}
+<section class="mx-auto max-w-4xl px-6 py-20 lg:px-8">
+    <h1 class="section-title">À propos de DokNova</h1>
+    <p class="mt-6 text-lg leading-8 text-slate-600">
+        DokNova est une plateforme numérique qui rend les soins plus accessibles, plus rapides et plus simples,
+        pour les patients comme pour les professionnels de santé. Notre mission est de réduire les démarches
+        administratives, de limiter les rendez-vous manqués grâce à des rappels automatiques, et de faciliter
+        l'accès à la téléconsultation.
+    </p>
+    <div class="mt-12 grid grid-cols-1 gap-8 sm:grid-cols-3">
+        <div class="card">
+            <h3 class="text-base font-semibold text-slate-900">Accessibilité</h3>
+            <p class="mt-2 text-sm text-slate-600">Une prise de rendez-vous disponible 24h/24, depuis n'importe quel appareil.</p>
+        </div>
+        <div class="card">
+            <h3 class="text-base font-semibold text-slate-900">Sécurité</h3>
+            <p class="mt-2 text-sm text-slate-600">Vos données médicales sont protégées et accessibles uniquement par les personnes autorisées.</p>
+        </div>
+        <div class="card">
+            <h3 class="text-base font-semibold text-slate-900">Simplicité</h3>
+            <p class="mt-2 text-sm text-slate-600">Une interface claire et rassurante, pensée pour tous les publics.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

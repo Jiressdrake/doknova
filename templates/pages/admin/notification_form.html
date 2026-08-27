@@ -1,0 +1,45 @@
+{% extends "layouts/layout_admin.html" %}
+{% block topbar_title %}Envoyer une notification{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-2xl">
+    <h1 class="text-2xl font-bold text-slate-900">Envoyer une notification</h1>
+    <p class="mt-1 text-sm text-slate-500">Diffusion immédiate ou programmée à une audience choisie.</p>
+
+    <form method="post" class="card mt-6 space-y-5" x-data="{ audience: 'ALL_USERS' }">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+        <div class="rounded-lg bg-red-50 p-3 text-sm text-red-700">{{ form.non_field_errors.0 }}</div>
+        {% endif %}
+
+        <div>
+            <label class="label" for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>
+            {{ form.title }}
+            {% if form.title.errors %}<p class="mt-1 text-sm text-red-600">{{ form.title.errors.0 }}</p>{% endif %}
+        </div>
+        <div>
+            <label class="label" for="{{ form.body.id_for_label }}">{{ form.body.label }}</label>
+            {{ form.body }}
+            {% if form.body.errors %}<p class="mt-1 text-sm text-red-600">{{ form.body.errors.0 }}</p>{% endif %}
+        </div>
+        <div>
+            <label class="label" for="{{ form.audience.id_for_label }}">{{ form.audience.label }}</label>
+            <select name="audience" id="{{ form.audience.id_for_label }}" class="input" x-model="audience">
+                {% for value, label in form.fields.audience.choices %}
+                <option value="{{ value }}">{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div x-show="audience === 'SINGLE_USER'" x-cloak>
+            <label class="label" for="{{ form.target_user_email.id_for_label }}">{{ form.target_user_email.label }}</label>
+            {{ form.target_user_email }}
+            {% if form.target_user_email.errors %}<p class="mt-1 text-sm text-red-600">{{ form.target_user_email.errors.0 }}</p>{% endif %}
+        </div>
+        <div>
+            <label class="label" for="{{ form.scheduled_at.id_for_label }}">{{ form.scheduled_at.label }}</label>
+            {{ form.scheduled_at }}
+            <p class="mt-1 text-xs text-slate-400">{{ form.scheduled_at.help_text }}</p>
+        </div>
+        <button type="submit" class="btn-primary w-full">Envoyer / Programmer</button>
+    </form>
+</div>
+{% endblock %}

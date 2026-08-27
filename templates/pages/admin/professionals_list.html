@@ -1,0 +1,44 @@
+{% extends "layouts/layout_admin.html" %}
+{% block topbar_title %}Professionnels{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold text-slate-900">Validation des professionnels</h1>
+
+<div class="mt-6 flex gap-2">
+    <a href="?status=PENDING" class="btn-outline {% if status == 'PENDING' %}border-medical-500 text-medical-700{% endif %}">En attente</a>
+    {% for value, label in statuses %}
+    <a href="?status={{ value }}" class="btn-outline {% if status == value %}border-medical-500 text-medical-700{% endif %}">{{ label }}</a>
+    {% endfor %}
+    <a href="?status=ALL" class="btn-outline {% if status == 'ALL' %}border-medical-500 text-medical-700{% endif %}">Tous</a>
+</div>
+
+<div class="mt-6 space-y-3">
+    {% for profile in professionals %}
+    <div class="card flex flex-wrap items-center justify-between gap-3">
+        <div>
+            <p class="text-sm font-semibold text-slate-900">{{ profile.user.get_full_name }}</p>
+            <p class="text-xs text-slate-500">{{ profile.specialties.all|join:", " }} · N° ordre : {{ profile.license_number }}</p>
+        </div>
+        <div class="flex items-center gap-3">
+            {% include "components/badge_status.html" with status=profile.validation_status status_display=profile.get_validation_status_display %}
+            {% if profile.license_document %}
+            <a href="{{ profile.license_document.url }}" target="_blank" rel="noopener" class="text-xs font-medium text-trust-700 hover:underline">Justificatif</a>
+            {% endif %}
+            {% if profile.validation_status == 'PENDING' %}
+            <form method="post" action="{% url 'dashboard:admin_professional_approve' pk=profile.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn-primary px-3 py-1.5 text-xs">Valider</button>
+            </form>
+            <form method="post" action="{% url 'dashboard:admin_professional_reject' pk=profile.pk %}" x-data x-on:submit="if(!confirm('Rejeter ce professionnel ?')) $event.preventDefault()">
+                {% csrf_token %}
+                <button type="submit" class="btn-outline border-red-200 px-3 py-1.5 text-xs text-red-600">Rejeter</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+    {% empty %}
+    {% include "components/empty_state.html" with title="Aucun professionnel" %}
+    {% endfor %}
+</div>
+
+{% include "components/pagination.html" with page_obj=page_obj %}
+{% endblock %}

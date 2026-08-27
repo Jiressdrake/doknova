@@ -1,0 +1,39 @@
+{% extends base_layout %}
+{% load dict_extras %}
+{% block topbar_title %}Messages{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-2xl">
+    <h1 class="text-2xl font-bold text-slate-900">Messages</h1>
+    <p class="mt-1 text-sm text-slate-500">Échangez directement avec les {% if request.user.is_patient %}praticiens{% else %}patients{% endif %} avec qui vous avez un rendez-vous confirmé.</p>
+
+    <div class="mt-6 space-y-2">
+        {% for conversation in conversations %}
+        {% with last=conversation.messages.last count=unread_by_conversation|get_item:conversation.pk %}
+        <a href="{% url 'messaging:conversation_detail' pk=conversation.pk %}" class="card flex items-center justify-between gap-3 transition-shadow hover:shadow-lg">
+            <div class="flex min-w-0 items-center gap-3">
+                <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-medical-600 to-medical-800 text-sm font-semibold text-white">
+                    {% if request.user.is_patient %}{{ conversation.professional.user.first_name|first }}{{ conversation.professional.user.last_name|first }}{% else %}{{ conversation.patient.user.first_name|first }}{{ conversation.patient.user.last_name|first }}{% endif %}
+                </span>
+                <div class="min-w-0">
+                    <p class="text-sm font-semibold text-slate-900">
+                        {% if request.user.is_patient %}{{ conversation.professional.user.get_full_name }}{% else %}{{ conversation.patient.user.get_full_name }}{% endif %}
+                    </p>
+                    <p class="truncate text-xs {% if count %}font-medium text-slate-700{% else %}text-slate-500{% endif %}">
+                        {% if last %}{{ last.content|truncatechars:50 }}{% else %}Aucun message pour l'instant{% endif %}
+                    </p>
+                </div>
+            </div>
+            <div class="flex shrink-0 flex-col items-end gap-1.5">
+                {% if last %}<span class="text-[11px] text-slate-400">{{ last.created_at|timesince }}</span>{% endif %}
+                {% if count %}
+                <span class="flex h-5 min-w-5 items-center justify-center rounded-full bg-trust-600 px-1.5 text-[11px] font-semibold text-white">{{ count }}</span>
+                {% endif %}
+            </div>
+        </a>
+        {% endwith %}
+        {% empty %}
+        {% include "components/empty_state.html" with title="Aucune conversation" description="Une fois un rendez-vous confirmé, vous pourrez échanger directement ici." %}
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

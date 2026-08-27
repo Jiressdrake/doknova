@@ -1,0 +1,36 @@
+{% extends "layouts/layout_clinic.html" %}
+{% block topbar_title %}Services{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold text-slate-900">Services proposés</h1>
+
+<div class="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-3">
+    <div class="lg:col-span-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {% for service in services %}
+        <div class="card flex items-center justify-between">
+            <div>
+                <p class="text-sm font-semibold text-slate-900">{{ service.name }}</p>
+                {% if service.specialty %}<p class="text-xs text-slate-500">{{ service.specialty.name }}</p>{% endif %}
+            </div>
+            <form method="post" action="{% url 'clinics:clinic_service_delete' pk=service.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn-ghost text-red-600">Supprimer</button>
+            </form>
+        </div>
+        {% empty %}
+        {% include "components/empty_state.html" with title="Aucun service" %}
+        {% endfor %}
+    </div>
+
+    <form method="post" action="{% url 'clinics:clinic_service_create' %}" class="card h-fit space-y-4">
+        {% csrf_token %}
+        <h3 class="text-sm font-semibold text-slate-900">Ajouter un service</h3>
+        {% for field in form %}
+        <div>
+            <label class="label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn-primary w-full">Ajouter</button>
+    </form>
+</div>
+{% endblock %}

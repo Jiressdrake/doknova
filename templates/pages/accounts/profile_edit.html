@@ -1,0 +1,37 @@
+{% extends "layouts/layout_public.html" %}
+{% block content %}
+<section class="mx-auto max-w-2xl px-6 py-12 lg:px-8">
+    <h1 class="section-title">Mon profil</h1>
+    <form method="post" enctype="multipart/form-data" class="card mt-8 space-y-5">
+        {% csrf_token %}
+        {% for field in form %}
+        <div>
+            <label class="label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}<p class="mt-1 text-sm text-red-600">{{ field.errors.0 }}</p>{% endif %}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn-primary w-full">Enregistrer</button>
+    </form>
+
+    {% if professional_form %}
+    <h2 class="section-title mt-12 text-xl">Profil professionnel</h2>
+    <p class="mt-1 text-sm text-slate-500">Ville, quartier, deuxième numéro et informations visibles par les patients.</p>
+    <form method="post" action="{% url 'professionals:profile_edit' %}" class="card mt-6 space-y-5">
+        {% csrf_token %}
+        {% if professional_form.non_field_errors %}
+        <div class="rounded-lg bg-red-50 p-3 text-sm text-red-700">{{ professional_form.non_field_errors.0 }}</div>
+        {% endif %}
+        {% for field in professional_form %}
+        <div>
+            <label class="label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<p class="mt-1 text-xs text-slate-400">{{ field.help_text }}</p>{% endif %}
+            {% if field.errors %}<p class="mt-1 text-sm text-red-600">{{ field.errors.0 }}</p>{% endif %}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn-primary w-full">Enregistrer</button>
+    </form>
+    {% endif %}
+</section>
+{% endblock %}

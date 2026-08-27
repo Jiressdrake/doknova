@@ -1,0 +1,53 @@
+{% extends "layouts/layout_admin.html" %}
+{% block topbar_title %}Détail utilisateur{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+        <h1 class="text-2xl font-bold text-slate-900">{{ user_obj.get_full_name|default:user_obj.email }}</h1>
+        <p class="text-sm text-slate-500">{{ user_obj.get_role_display }} · {{ user_obj.email }}</p>
+    </div>
+    <div class="flex gap-2">
+        {% if user_obj.is_active %}
+        <form method="post" action="{% url 'dashboard:admin_user_suspend' pk=user_obj.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn-outline">Suspendre</button>
+        </form>
+        {% else %}
+        <form method="post" action="{% url 'dashboard:admin_user_activate' pk=user_obj.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn-secondary">Réactiver</button>
+        </form>
+        {% endif %}
+        <a href="{% url 'dashboard:admin_user_delete' pk=user_obj.pk %}" class="btn-outline border-red-200 text-red-600 hover:border-red-400 hover:text-red-700">Supprimer</a>
+    </div>
+</div>
+
+<div class="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
+    <form method="post" class="card lg:col-span-2 space-y-5">
+        {% csrf_token %}
+        <h2 class="text-sm font-semibold text-slate-900">Informations du compte</h2>
+        {% for field in form %}
+        <div>
+            <label class="label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}<p class="mt-1 text-sm text-red-600">{{ field.errors.0 }}</p>{% endif %}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn-primary">Enregistrer</button>
+    </form>
+
+    <div class="card">
+        <h2 class="text-sm font-semibold text-slate-900">Historique des actions</h2>
+        <div class="mt-4 space-y-2">
+            {% for log in history %}
+            <div class="rounded-lg bg-slate-50 px-3 py-2 text-xs">
+                <p class="font-medium text-slate-700">{{ log.get_action_display }}</p>
+                <p class="text-slate-400">{{ log.created_at|date:"d/m/Y H:i" }}</p>
+            </div>
+            {% empty %}
+            <p class="text-sm text-slate-400">Aucune action enregistrée.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

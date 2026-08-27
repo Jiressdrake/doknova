@@ -1,0 +1,58 @@
+<div class="card">
+    <div class="flex items-center justify-between">
+        <div>
+            <p class="text-sm text-slate-500">Praticien sélectionné</p>
+            <p class="text-base font-semibold text-slate-900">{{ professional.user.get_full_name }}</p>
+        </div>
+        <button
+            type="button"
+            class="btn-ghost text-sm"
+            hx-get="{% url 'appointments:booking_wizard' %}?step=specialty"
+            hx-target="#booking-wizard"
+            hx-push-url="true"
+        >
+            Changer de praticien
+        </button>
+    </div>
+
+    <div class="mt-6 flex items-center justify-between">
+        <button
+            type="button"
+            class="btn-ghost"
+            hx-get="{% url 'appointments:booking_wizard' %}?step=calendar&professional={{ professional.pk }}&month={{ prev_month }}"
+            hx-target="#booking-wizard"
+        >&larr;</button>
+        <p class="text-sm font-semibold text-slate-900">{{ year }}-{{ month }}</p>
+        <button
+            type="button"
+            class="btn-ghost"
+            hx-get="{% url 'appointments:booking_wizard' %}?step=calendar&professional={{ professional.pk }}&month={{ next_month }}"
+            hx-target="#booking-wizard"
+        >&rarr;</button>
+    </div>
+
+    <div class="mt-4 grid grid-cols-7 gap-2 text-center text-xs font-medium text-slate-400">
+        <span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span>
+    </div>
+    <div class="mt-2 grid grid-cols-7 gap-2">
+        {% for day in month_days %}
+        {% if day.month == month %}
+            {% if day in available_dates and day >= today %}
+            <button
+                type="button"
+                class="rounded-lg bg-medical-50 py-2 text-sm font-medium text-medical-700 hover:bg-medical-100"
+                hx-get="{% url 'appointments:booking_wizard' %}?step=slots&professional={{ professional.pk }}&date={{ day|date:'Y-m-d' }}"
+                hx-target="#booking-wizard"
+                hx-push-url="true"
+            >
+                {{ day.day }}
+            </button>
+            {% else %}
+            <span class="rounded-lg py-2 text-sm text-slate-300">{{ day.day }}</span>
+            {% endif %}
+        {% else %}
+            <span></span>
+        {% endif %}
+        {% endfor %}
+    </div>
+</div>

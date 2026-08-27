@@ -1,0 +1,35 @@
+{% extends "layouts/layout_clinic.html" %}
+{% block topbar_title %}Équipe{% endblock %}
+{% block content %}
+<div class="flex items-center justify-between">
+    <h1 class="text-2xl font-bold text-slate-900">Mon équipe</h1>
+</div>
+
+<div class="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-3">
+    <div class="lg:col-span-2 space-y-3">
+        {% for member in members %}
+        <div class="card flex items-center justify-between">
+            <div>
+                <p class="text-sm font-semibold text-slate-900">{{ member.user.get_full_name }}</p>
+                <p class="text-xs text-slate-500">{{ member.user.email }}</p>
+            </div>
+            <span class="badge bg-trust-50 text-trust-700">{{ member.get_internal_role_display }}</span>
+        </div>
+        {% empty %}
+        {% include "components/empty_state.html" with title="Aucun membre" description="Invitez votre équipe à rejoindre l'établissement." %}
+        {% endfor %}
+    </div>
+
+    <form method="post" action="{% url 'clinics:clinic_invite_member' %}" class="card h-fit space-y-4">
+        {% csrf_token %}
+        <h3 class="text-sm font-semibold text-slate-900">Inviter un membre</h3>
+        {% for field in invite_form %}
+        <div>
+            <label class="label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn-primary w-full">Inviter</button>
+    </form>
+</div>
+{% endblock %}

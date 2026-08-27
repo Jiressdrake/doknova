@@ -1,0 +1,109 @@
+{% extends base_layout %}
+{% load static %}
+{% block topbar_title %}Conversation{% endblock %}
+{% block extra_css %}
+<style>
+    /* Verrouille le viewport sur cette page : la discussion doit rester fixe à
+       l'écran (en-tête + saisie toujours visibles), quel que soit le téléphone —
+       seule la liste des messages défile, jamais la page entière. */
+    html, body { height: 100dvh !important; overflow: hidden !important; }
+    .min-h-screen { height: 100dvh !important; min-height: 0 !important; }
+    main { min-height: 0 !important; overflow: hidden !important; }
+</style>
+{% endblock %}
+{% block content %}
+{{ messages_history_json|json_script:"messages-history-data" }}
+<div
+    class="mx-auto flex h-full min-h-0 max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-premium"
+    x-data="conversationRoom('{{ conversation.pk }}', '{{ request.user.id }}', JSON.parse(document.getElementById('messages-history-data').textContent))"
+>
+    <div class="flex items-center justify-between gap-3 border-b border-slate-100 bg-white px-5 py-4">
+        <div class="flex min-w-0 items-center gap-3">
+            <a href="{% url 'messaging:conversation_list' %}" class="shrink-0 text-slate-400 transition-colors hover:text-slate-600" aria-label="Retour">
+                {% include "components/icon.html" with name="arrow-right" class="h-5 w-5 rotate-180" %}
+            </a>
+            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-medical-600 to-medical-800 text-sm font-semibold text-white">
+                {{ other_user.first_name|first }}{{ other_user.last_name|first }}
+            </span>
+            <div class="min-w-0">
+                <p class="truncate text-base font-semibold text-slate-900">{{ other_user.get_full_name }}</p>
+                <p class="flex items-center gap-1.5 text-xs">
+                    <span class="h-1.5 w-1.5 shrink-0 rounded-full" :class="connected ? 'bg-medical-600' : 'bg-slate-300'"></span>
+                    <span class="truncate" :class="connected ? 'text-medical-700' : 'text-slate-400'" x-text="connected ? 'En ligne' : (reconnecting ? 'Reconnexion...' : 'Hors ligne')"></span>
+                </p>
+            </div>
+        </div>
+        <button
+            type="button"
+            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-medical-50 text-medical-700 transition-colors hover:bg-medical-100"
+            x-show="!inCall"
+            @click="startCall()"
+            aria-label="Appeler"
+        >
+            {% include "components/icon.html" with name="phone" class="h-5 w-5" %}
+        </button>
+        <div x-show="inCall" class="flex items-center gap-2">
+            <span class="badge bg-medical-100 text-medical-700" x-text="callStatus"></span>
+            <button type="button" class="rounded-full bg-red-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-red-700" @click="endCall()">Raccrocher</button>
+        </div>
+    </div>
+
+    <div x-show="reconnecting" x-cloak class="bg-amber-50 px-5 py-2 text-center text-xs font-medium text-amber-800">
+        Connexion perdue — reconnexion en cours...
+    </div>
+    <div x-show="sendError" x-cloak class="bg-red-50 px-5 py-2 text-center text-xs font-medium text-red-700" x-text="sendError"></div>
+    <div x-show="callError" x-cloak class="bg-red-50 px-5 py-2 text-center text-xs font-medium text-red-700" x-text="callError"></div>
+
+    <div x-show="incomingCall" x-cloak class="mx-5 mt-4 flex items-center justify-between rounded-xl2 bg-amber-50 p-4 shadow-premium">
+        <p class="text-sm font-medium text-amber-900">Appel entrant de <span x-text="incomingCallerName"></span></p>
+        <div class="flex gap-2">
+            <button type="button" class="btn-primary px-3 py-1.5 text-xs" @click="acceptCall()">Accepter</button>
+            <button type="button" class="btn-outline px-3 py-1.5 text-xs" @click="declineCall()">Refuser</button>
+        </div>
+    </div>
+
+    <audio x-ref="remoteAudio" autoplay></audio>
+
+    <div class="flex-1 space-y-1 overflow-y-auto bg-slate-50/60 px-5 py-4" x-ref="messageList">
+        <template x-if="messages.length === 0">
+            <p class="mt-10 text-center text-sm text-slate-400">Aucun message pour l'instant. Dites bonjour !</p>
+        </template>
+        <template x-for="(message, index) in messages" :key="message.created_at + '-' + index">
+            <div>
+                <template x-if="isNewDay(message, index)">
+                    <div class="my-3 flex justify-center">
+                        <span class="rounded-full bg-slate-200/70 px-3 py-1 text-[11px] font-medium text-slate-500" x-text="formatDay(message.created_at)"></span>
+                    </div>
+                </template>
+                <div class="flex items-end gap-2" :class="message.sender_id === userId ? 'justify-end' : 'justify-start'">
+                    <div
+                        class="max-w-[75%] px-4 py-2.5 text-sm shadow-sm"
+                        :class="message.sender_id === userId
+                            ? 'rounded-2xl rounded-br-md bg-stone-50 text-slate-800 ring-1 ring-slate-200'
+                            : 'rounded-2xl rounded-bl-md bg-medical-600 text-white'"
+                    >
+                        <p class="whitespace-pre-wrap break-words" x-text="message.content"></p>
+                        <p class="mt-1 text-[10px]" :class="message.sender_id === userId ? 'text-slate-400' : 'text-white/70'" x-text="formatTime(message.created_at)"></p>
+                    </div>
+                </div>
+            </div>
+        </template>
+    </div>
+
+    <form class="flex items-center gap-2 border-t border-slate-100 bg-white px-4 py-3" @submit.prevent="sendMessage()">
+        <input type="text" x-model="draftMessage" class="input flex-1 rounded-full" placeholder="Écrivez votre message..." autocomplete="off">
+        <button
+            type="submit"
+            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-medical-600 text-white transition-colors hover:bg-medical-700 disabled:cursor-not-allowed disabled:opacity-40"
+            :disabled="!draftMessage.trim()"
+            aria-label="Envoyer"
+        >
+            {% include "components/icon.html" with name="send" class="h-5 w-5" %}
+        </button>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/messaging.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% load static %}
+<div
+    id="pwa-splash"
+    style="display:none; opacity:1; transition:opacity 300ms ease-in;"
+    class="fixed inset-0 z-[100] flex flex-col items-center justify-center gap-4 bg-white"
+>
+    <div class="relative flex h-24 w-24 items-center justify-center">
+        <span class="absolute inset-0 animate-spin rounded-full border-4 border-medical-100 border-t-trust-600"></span>
+        <img src="{% static 'img/logo-mark.svg' %}" alt="DokNova" class="h-12 w-12">
+    </div>
+    <span class="text-lg font-bold tracking-tight text-medical-900">DokNova</span>
+    <span id="pwa-splash-progress" class="text-sm font-semibold text-slate-500">1%</span>
+</div>
+<script>
+(function () {
+    var isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    if (!isStandalone) return;
+    if (window.sessionStorage.getItem("pwaSplashShown")) return;
+    window.sessionStorage.setItem("pwaSplashShown", "1");
+    var splash = document.getElementById("pwa-splash");
+    var progressEl = document.getElementById("pwa-splash-progress");
+    splash.style.display = "flex";
+    var duration = 3000;
+    var start = Date.now();
+    var timer = setInterval(function () {
+        var elapsed = Date.now() - start;
+        var pct = Math.min(100, Math.max(1, Math.round((elapsed / duration) * 100)));
+        progressEl.textContent = pct + "%";
+        if (elapsed >= duration) {
+            clearInterval(timer);
+            splash.style.opacity = "0";
+            setTimeout(function () { splash.style.display = "none"; }, 300);
+        }
+    }, 40);
+})();
+</script>

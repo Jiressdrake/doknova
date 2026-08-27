@@ -1,0 +1,90 @@
+{% extends "layouts/layout_professional.html" %}
+{% block topbar_title %}Disponibilités{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold text-slate-900">Mes disponibilités</h1>
+<p class="mt-1 text-sm text-slate-500">Définissez vos créneaux récurrents et vos exceptions ponctuelles.</p>
+
+<div class="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-2">
+    <div>
+        <h2 class="text-lg font-semibold text-slate-900">Créneaux récurrents</h2>
+        <div class="mt-4 space-y-3">
+            {% for availability in availabilities %}
+            <div class="card flex items-center justify-between">
+                <div class="text-sm">
+                    <p class="font-medium text-slate-900">{{ availability.get_weekday_display }}</p>
+                    <p class="text-slate-500">{{ availability.start_time|time:"H:i" }} - {{ availability.end_time|time:"H:i" }} · {{ availability.get_location_type_display }}</p>
+                </div>
+                <form method="post" action="{% url 'professionals:availability_delete' pk=availability.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-ghost text-red-600">Supprimer</button>
+                </form>
+            </div>
+            {% empty %}
+            {% include "components/empty_state.html" with title="Aucune disponibilité" description="Ajoutez votre premier créneau récurrent." %}
+            {% endfor %}
+        </div>
+
+        <form method="post" action="{% url 'professionals:availability_create' %}" class="card mt-6 space-y-4">
+            {% csrf_token %}
+            <h3 class="text-sm font-semibold text-slate-900">Ajouter un créneau</h3>
+
+            <div>
+                <label class="label">{{ form.weekdays.label }}</label>
+                <div class="grid grid-cols-2 gap-x-4 gap-y-2 rounded-lg border border-slate-200 p-4 sm:grid-cols-4">
+                    {% for checkbox in form.weekdays %}
+                    <label class="flex items-center gap-2 text-sm text-slate-700">
+                        {{ checkbox.tag }}
+                        {{ checkbox.choice_label }}
+                    </label>
+                    {% endfor %}
+                </div>
+                <p class="mt-1 text-xs text-slate-400">Sélectionnez plusieurs jours pour créer le même créneau sur chacun d'eux.</p>
+                {% if form.weekdays.errors %}<p class="mt-1 text-sm text-red-600">{{ form.weekdays.errors.0 }}</p>{% endif %}
+            </div>
+
+            {% for field in form %}
+            {% if field.name != "weekdays" %}
+            <div>
+                <label class="label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}<p class="mt-1 text-sm text-red-600">{{ field.errors.0 }}</p>{% endif %}
+            </div>
+            {% endif %}
+            {% endfor %}
+            <button type="submit" class="btn-primary w-full">Ajouter</button>
+        </form>
+    </div>
+
+    <div>
+        <h2 class="text-lg font-semibold text-slate-900">Exceptions</h2>
+        <div class="mt-4 space-y-3">
+            {% for exception in exceptions %}
+            <div class="card flex items-center justify-between">
+                <div class="text-sm">
+                    <p class="font-medium text-slate-900">{{ exception.date|date:"d F Y" }}</p>
+                    <p class="text-slate-500">{% if exception.is_unavailable %}Journée indisponible{% else %}{{ exception.start_time|time:"H:i" }} - {{ exception.end_time|time:"H:i" }}{% endif %}</p>
+                </div>
+                <form method="post" action="{% url 'professionals:availability_exception_delete' pk=exception.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-ghost text-red-600">Supprimer</button>
+                </form>
+            </div>
+            {% empty %}
+            {% include "components/empty_state.html" with title="Aucune exception" description="Indiquez vos congés ou modifications ponctuelles." %}
+            {% endfor %}
+        </div>
+
+        <form method="post" action="{% url 'professionals:availability_exception_create' %}" class="card mt-6 space-y-4">
+            {% csrf_token %}
+            <h3 class="text-sm font-semibold text-slate-900">Ajouter une exception</h3>
+            {% for field in exception_form %}
+            <div>
+                <label class="label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn-primary w-full">Ajouter</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

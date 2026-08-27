@@ -1,0 +1,13 @@
+{% comment %} Usage : {% include "components/badge_status.html" with status=appointment.status %} {% endcomment %}
+<span class="badge
+    {% if status == 'CONFIRMED' %}bg-medical-100 text-medical-700
+    {% elif status == 'PENDING' %}bg-amber-100 text-amber-700
+    {% elif status == 'CANCELLED' %}bg-red-100 text-red-700
+    {% elif status == 'COMPLETED' %}bg-trust-100 text-trust-700
+    {% elif status == 'NO_SHOW' %}bg-slate-200 text-slate-700
+    {% elif status == 'APPROVED' %}bg-medical-100 text-medical-700
+    {% elif status == 'REJECTED' %}bg-red-100 text-red-700
+    {% elif status == 'SUSPENDED' %}bg-slate-200 text-slate-700
+    {% else %}bg-slate-100 text-slate-600{% endif %}">
+    {{ status_display|default:status }}
+</span>

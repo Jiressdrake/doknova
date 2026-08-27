@@ -1,0 +1,75 @@
+<div class="card">
+    <h2 class="text-base font-semibold text-slate-900">Confirmer votre rendez-vous</h2>
+
+    <div class="mt-4 rounded-lg bg-slate-50 p-4 text-sm">
+        <p class="font-medium text-slate-900">{{ professional.user.get_full_name }}</p>
+        <p class="text-slate-500">{{ start_at|date:"l d F Y à H:i" }}</p>
+        <p class="mt-1 text-medical-700">{{ professional.consultation_fee }} XAF</p>
+    </div>
+
+    {% if form.non_field_errors %}
+    <div class="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{{ form.non_field_errors.0 }}</div>
+    {% endif %}
+
+    <form
+        method="post"
+        action="{% url 'appointments:booking_wizard' %}"
+        hx-post="{% url 'appointments:booking_wizard' %}"
+        hx-target="#booking-wizard"
+        class="mt-4 space-y-4"
+    >
+        {% csrf_token %}
+        <input type="hidden" name="professional" value="{{ professional.pk }}">
+        <input type="hidden" name="slot" value="{{ slot_token }}">
+
+        {% if professional.accepts_in_person and professional.accepts_teleconsultation %}
+        <div>
+            <label class="label" for="{{ form.location_type.id_for_label }}">{{ form.location_type.label }}</label>
+            {{ form.location_type }}
+        </div>
+        {% else %}
+        <input type="hidden" name="location_type" value="{% if professional.accepts_teleconsultation %}TELECONSULTATION{% else %}IN_PERSON{% endif %}">
+        {% endif %}
+
+        <div>
+            <label class="label" for="{{ form.reason_for_visit.id_for_label }}">{{ form.reason_for_visit.label }}</label>
+            {{ form.reason_for_visit }}
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+                <label class="label" for="{{ form.patient_city.id_for_label }}">{{ form.patient_city.label }}</label>
+                {{ form.patient_city }}
+            </div>
+            <div>
+                <label class="label" for="{{ form.patient_quartier.id_for_label }}">{{ form.patient_quartier.label }}</label>
+                {{ form.patient_quartier }}
+            </div>
+        </div>
+
+        <div x-data="{ status: '{% if form.patient_latitude.value %}success{% else %}idle{% endif %}', lat: {{ form.patient_latitude.value|default:'null' }}, lng: {{ form.patient_longitude.value|default:'null' }} }">
+            <button
+                type="button"
+                class="btn-outline text-sm"
+                x-show="status !== 'success'"
+                :disabled="status === 'loading'"
+                @click="
+                    status = 'loading';
+                    navigator.geolocation.getCurrentPosition(
+                        (pos) => { lat = pos.coords.latitude; lng = pos.coords.longitude; status = 'success'; },
+                        () => { status = 'error'; }
+                    )
+                "
+            >
+                <span x-show="status !== 'loading'">Partager ma position</span>
+                <span x-show="status === 'loading'">Localisation en cours…</span>
+            </button>
+            <p x-show="status === 'success'" x-cloak class="text-sm font-medium text-medical-700">✓ Position partagée avec le praticien</p>
+            <p x-show="status === 'error'" x-cloak class="text-sm text-red-600">Impossible d'accéder à votre position. Vérifiez les autorisations de localisation de votre navigateur.</p>
+            <input type="hidden" name="patient_latitude" :value="lat">
+            <input type="hidden" name="patient_longitude" :value="lng">
+        </div>
+
+        <button type="submit" class="btn-primary w-full">Confirmer le rendez-vous</button>
+    </form>
+</div>

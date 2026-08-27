@@ -1,0 +1,9 @@
+{% extends "emails/base_email.html" %}
+{% block email_content %}
+<p>Bonjour {{ full_name }},</p>
+<p>Bienvenue sur DokNova. Pour activer pleinement votre compte, merci de confirmer votre adresse email :</p>
+<p style="text-align:center;margin:24px 0;">
+    <a href="{{ verification_url }}" style="background-color:#17356D;color:#ffffff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:bold;">Confirmer mon email</a>
+</p>
+<p>Si vous n'êtes pas à l'origine de cette inscription, vous pouvez ignorer ce message.</p>
+{% endblock %}

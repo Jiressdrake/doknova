@@ -1,0 +1,5 @@
+{% extends "emails/base_email.html" %}
+{% block email_content %}
+<p>Bonjour {{ recipient.get_full_name|default:recipient.email }},</p>
+<p>{{ notification.body }}</p>
+{% endblock %}

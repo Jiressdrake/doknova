@@ -1,0 +1,28 @@
+{% extends "layouts/layout_professional.html" %}
+{% block topbar_title %}Rapports{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold text-slate-900">Mes rapports</h1>
+
+<div class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3">
+    <div class="card">
+        <p class="text-sm text-slate-500">Total rendez-vous</p>
+        <p class="mt-2 text-2xl font-bold text-slate-900">{{ report.total }}</p>
+    </div>
+    <div class="card">
+        <p class="text-sm text-slate-500">Confirmés</p>
+        <p class="mt-2 text-2xl font-bold text-medical-700">{{ report.confirmed }}</p>
+    </div>
+    <div class="card">
+        <p class="text-sm text-slate-500">Terminés</p>
+        <p class="mt-2 text-2xl font-bold text-trust-700">{{ report.completed }}</p>
+    </div>
+    <div class="card">
+        <p class="text-sm text-slate-500">Taux d'annulation</p>
+        <p class="mt-2 text-2xl font-bold text-red-600">{{ report.cancellation_rate }}%</p>
+    </div>
+    <div class="card">
+        <p class="text-sm text-slate-500">Taux d'absence</p>
+        <p class="mt-2 text-2xl font-bold text-amber-600">{{ report.no_show_rate }}%</p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+<div class="max-h-96 overflow-y-auto py-2">
+    <div class="flex items-center justify-between px-4 pb-2">
+        <p class="text-sm font-semibold text-slate-900">Notifications</p>
+        {% if unread_count %}<span class="badge bg-medical-100 text-medical-700">{{ unread_count }} non lue{{ unread_count|pluralize }}</span>{% endif %}
+    </div>
+    {% for notification in notifications %}
+    <div class="px-4 py-2 {% if not notification.is_read %}bg-medical-50/50{% endif %}">
+        <p class="text-sm font-medium text-slate-900">{{ notification.title }}</p>
+        <p class="text-xs text-slate-500">{{ notification.body|truncatechars:80 }}</p>
+        <p class="mt-1 text-xs text-slate-400">{{ notification.created_at|timesince }}</p>
+    </div>
+    {% empty %}
+    <p class="px-4 py-6 text-center text-sm text-slate-400">Aucune notification</p>
+    {% endfor %}
+    <div class="border-t border-slate-100 px-4 pt-2">
+        <a href="{% url 'notifications:list' %}" class="text-sm font-medium text-medical-700 hover:underline">Voir tout</a>
+    </div>
+</div>

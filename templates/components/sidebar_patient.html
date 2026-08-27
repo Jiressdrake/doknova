@@ -1,0 +1,23 @@
+<nav class="flex h-full flex-col gap-1 px-4 py-6">
+    <a href="{% url 'core:home' %}" class="mb-6 px-2 text-xl font-bold text-medical-700">DokNova</a>
+
+    <a href="{% url 'dashboard:patient_dashboard' %}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium {% if request.resolver_match.url_name == 'patient_dashboard' %}bg-medical-50 text-medical-700{% else %}text-slate-600 hover:bg-slate-50{% endif %}">
+        Tableau de bord
+    </a>
+    <a href="{% url 'appointments:appointment_list' %}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium {% if 'appointments' in request.resolver_match.namespace %}bg-medical-50 text-medical-700{% else %}text-slate-600 hover:bg-slate-50{% endif %}">
+        Mes rendez-vous
+    </a>
+    <a href="{% url 'appointments:booking_wizard' %}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50">
+        Prendre rendez-vous
+    </a>
+    <a href="{% url 'patients:medical_record' %}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium {% if request.resolver_match.url_name == 'medical_record' %}bg-medical-50 text-medical-700{% else %}text-slate-600 hover:bg-slate-50{% endif %}">
+        Dossier médical
+    </a>
+    <a href="{% url 'messaging:conversation_list' %}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium {% if request.resolver_match.namespace == 'messaging' %}bg-medical-50 text-medical-700{% else %}text-slate-600 hover:bg-slate-50{% endif %}">
+        Messages
+        {% if unread_messages_count %}<span class="badge bg-medical-600 text-white">{{ unread_messages_count }}</span>{% endif %}
+    </a>
+    <a href="{% url 'notifications:list' %}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50">
+        Notifications
+    </a>
+</nav>

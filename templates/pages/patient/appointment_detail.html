@@ -1,0 +1,63 @@
+{% extends base_layout %}
+{% block topbar_title %}Détail du rendez-vous{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-2xl">
+    <div class="card">
+        <div class="flex items-center justify-between">
+            <h1 class="text-xl font-bold text-slate-900">Rendez-vous</h1>
+            {% include "components/badge_status.html" with status=appointment.status status_display=appointment.get_status_display %}
+        </div>
+
+        <dl class="mt-6 space-y-4 text-sm">
+            <div class="flex justify-between border-b border-slate-100 pb-3">
+                <dt class="text-slate-500">{% if request.user.is_patient %}Praticien{% else %}Patient{% endif %}</dt>
+                <dd class="font-medium text-slate-900">
+                    {% if request.user.is_patient %}{{ appointment.professional.user.get_full_name }}{% else %}{{ appointment.patient.user.get_full_name }}{% endif %}
+                </dd>
+            </div>
+            <div class="flex justify-between border-b border-slate-100 pb-3">
+                <dt class="text-slate-500">Date</dt>
+                <dd class="font-medium text-slate-900">{{ appointment.start_at|date:"l d F Y à H:i" }}</dd>
+            </div>
+            <div class="flex justify-between border-b border-slate-100 pb-3">
+                <dt class="text-slate-500">Type</dt>
+                <dd class="font-medium text-slate-900">{{ appointment.get_location_type_display }}</dd>
+            </div>
+            <div class="flex justify-between border-b border-slate-100 pb-3">
+                <dt class="text-slate-500">Tarif</dt>
+                <dd class="font-medium text-slate-900">{{ appointment.consultation_fee }} XAF</dd>
+            </div>
+            {% if appointment.reason_for_visit %}
+            <div class="border-b border-slate-100 pb-3">
+                <dt class="text-slate-500">Motif</dt>
+                <dd class="mt-1 text-slate-700">{{ appointment.reason_for_visit }}</dd>
+            </div>
+            {% endif %}
+            {% if appointment.patient_city or appointment.patient_quartier or appointment.patient_latitude %}
+            <div class="border-b border-slate-100 pb-3">
+                <dt class="text-slate-500">Localisation du patient</dt>
+                <dd class="mt-1 text-slate-700">
+                    {% if appointment.patient_quartier %}{{ appointment.patient_quartier }},{% endif %}
+                    {{ appointment.patient_city }}
+                    {% if appointment.patient_latitude and appointment.patient_longitude %}
+                    <a href="https://www.openstreetmap.org/?mlat={{ appointment.patient_latitude }}&mlon={{ appointment.patient_longitude }}#map=16/{{ appointment.patient_latitude }}/{{ appointment.patient_longitude }}" target="_blank" rel="noopener" class="ml-2 text-medical-700 hover:underline">Voir sur la carte ↗</a>
+                    {% endif %}
+                </dd>
+            </div>
+            {% endif %}
+        </dl>
+
+        <div class="mt-6 flex flex-wrap gap-3">
+            {% if appointment.location_type == 'TELECONSULTATION' and appointment.status == 'CONFIRMED' %}
+            <a href="{% url 'teleconsultation:room' room_token=appointment.teleconsultation_session.room_token %}" class="btn-primary">Rejoindre la téléconsultation</a>
+            {% endif %}
+            {% if appointment.status == 'CONFIRMED' or appointment.status == 'PENDING' %}
+            <form method="post" action="{% url 'appointments:appointment_cancel' pk=appointment.pk %}" x-data x-on:submit="if (!confirm('Confirmer l\'annulation de ce rendez-vous ?')) $event.preventDefault()">
+                {% csrf_token %}
+                <button type="submit" class="btn-outline">Annuler le rendez-vous</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

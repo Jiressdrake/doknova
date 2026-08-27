@@ -1,0 +1,8 @@
+{% comment %} Usage : {% include "components/empty_state.html" with title="Aucun rendez-vous" description="..." %} {% endcomment %}
+<div class="card flex flex-col items-center justify-center gap-2 py-16 text-center">
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414a1 1 0 0 1 .293.707V19a2 2 0 0 1-2 2Z" />
+    </svg>
+    <h3 class="text-base font-semibold text-slate-900">{{ title }}</h3>
+    {% if description %}<p class="max-w-sm text-sm text-slate-500">{{ description }}</p>{% endif %}
+</div>

@@ -1,0 +1,65 @@
+{% extends "layouts/layout_admin.html" %}
+{% block topbar_title %}Tous les abonnements{% endblock %}
+{% block content %}
+<div class="flex items-center justify-between">
+    <h1 class="text-2xl font-bold text-slate-900">Tous les abonnements</h1>
+    <a href="{% url 'dashboard:admin_subscription_overview' %}" class="btn-ghost text-sm">← Vue d'ensemble</a>
+</div>
+
+<form method="get" class="mt-6 flex gap-3">
+    <div>
+        <label class="label" for="status">Statut</label>
+        <select id="status" name="status" class="input">
+            <option value="">Tous</option>
+            {% for value, label in status_choices %}
+            <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="flex items-end">
+        <button type="submit" class="btn-primary">Filtrer</button>
+    </div>
+</form>
+
+<div class="card mt-6 overflow-x-auto">
+    <table class="w-full text-left text-sm">
+        <thead>
+            <tr class="border-b border-slate-100 text-xs uppercase tracking-wide text-slate-400">
+                <th class="py-2 pr-4">Abonné</th>
+                <th class="py-2 pr-4">Offre</th>
+                <th class="py-2 pr-4">Statut</th>
+                <th class="py-2 pr-4">Expiration</th>
+                <th class="py-2">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for sub in subscriptions %}
+            <tr class="border-b border-slate-50">
+                <td class="py-3 pr-4">
+                    <p class="font-medium text-slate-900">
+                        {{ sub.professional.user.get_full_name|default:sub.clinic.name|default:"—" }}
+                    </p>
+                    <p class="text-xs text-slate-400">
+                        {{ sub.professional.user.email|default:sub.clinic.owner.email|default:"" }}
+                    </p>
+                </td>
+                <td class="py-3 pr-4 text-slate-700">{{ sub.plan.name }}</td>
+                <td class="py-3 pr-4">
+                    <span class="badge {% if sub.status == 'ACTIVE' %}bg-medical-100 text-medical-700{% elif sub.status == 'TRIAL' %}bg-trust-100 text-trust-700{% elif sub.status == 'EXPIRED' %}bg-red-100 text-red-700{% else %}bg-slate-100 text-slate-600{% endif %}">
+                        {{ sub.get_status_display }}
+                    </span>
+                </td>
+                <td class="py-3 pr-4 text-slate-500">{{ sub.current_period_end|date:"d/m/Y" }}</td>
+                <td class="py-3">
+                    <a href="{% url 'dashboard:admin_subscription_detail' pk=sub.pk %}" class="text-xs font-medium text-medical-700 hover:underline">Gérer</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="py-8 text-center text-sm text-slate-400">Aucun abonnement.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% include "components/pagination.html" with page_obj=page_obj %}
+{% endblock %}

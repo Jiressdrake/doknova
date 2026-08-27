@@ -1,0 +1,49 @@
+<div class="card">
+    <form
+        hx-get="{% url 'appointments:booking_wizard' %}"
+        hx-target="#booking-wizard"
+        hx-push-url="true"
+        hx-swap="innerHTML"
+        class="grid grid-cols-1 gap-4 sm:grid-cols-3"
+    >
+        <input type="hidden" name="step" value="specialty">
+        <div>
+            <label class="label" for="q">Nom ou spécialité</label>
+            <input type="text" id="q" name="q" value="{{ query }}" class="input" placeholder="Ex : Cardiologie">
+        </div>
+        <div>
+            <label class="label" for="ville">Ville</label>
+            <input type="text" id="ville" name="ville" value="{{ city }}" class="input">
+        </div>
+        <div class="flex items-end">
+            <button type="submit" class="btn-primary w-full">Rechercher</button>
+        </div>
+    </form>
+</div>
+
+<div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+    {% for professional in results %}
+    <button
+        type="button"
+        class="card text-left transition hover:shadow-lg"
+        hx-get="{% url 'appointments:booking_wizard' %}?step=calendar&professional={{ professional.pk }}"
+        hx-target="#booking-wizard"
+        hx-push-url="true"
+    >
+        <div class="flex items-center gap-4">
+            <span class="flex h-12 w-12 items-center justify-center rounded-full bg-medical-100 text-base font-semibold text-medical-700">
+                {{ professional.user.first_name|first }}{{ professional.user.last_name|first }}
+            </span>
+            <div>
+                <p class="text-sm font-semibold text-slate-900">{{ professional.user.get_full_name }}</p>
+                <p class="text-xs text-slate-500">{{ professional.specialties.all|join:", " }}</p>
+            </div>
+        </div>
+        <p class="mt-3 text-sm text-medical-700">{{ professional.consultation_fee }} XAF</p>
+    </button>
+    {% empty %}
+    <div class="sm:col-span-2">
+        {% include "components/empty_state.html" with title="Aucun praticien trouvé" description="Essayez une autre recherche." %}
+    </div>
+    {% endfor %}
+</div>

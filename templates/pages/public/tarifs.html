@@ -1,0 +1,124 @@
+{% extends "layouts/layout_public.html" %}
+{% load dict_extras %}
+{% block title %}Tarifs DokNova — Abonnements professionnels{% endblock %}
+{% block content %}
+<section class="bg-gradient-to-b from-medical-50 via-white to-white px-6 py-20 lg:px-8">
+    <div class="mx-auto max-w-4xl text-center">
+        <h1 class="section-title">Des offres adaptées à chaque professionnel</h1>
+        <p class="mt-4 text-lg text-slate-600">
+            Les patients utilisent DokNova <strong>gratuitement</strong>.
+            Les professionnels de santé et établissements souscrivent à un abonnement.
+        </p>
+
+        <div x-data="{ annual: false }">
+            <div class="mt-8 flex items-center justify-center gap-4">
+                <span class="text-sm font-medium text-slate-600">Mensuel</span>
+                <button
+                    type="button"
+                    class="relative h-6 w-12 rounded-full bg-medical-600 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-medical-500"
+                    @click="annual = !annual"
+                    :aria-checked="annual"
+                    role="switch"
+                >
+                    <span class="block h-5 w-5 rounded-full bg-white shadow transition-transform"
+                          :class="annual ? 'translate-x-6' : 'translate-x-1'"></span>
+                </button>
+                <span class="text-sm font-medium text-slate-600">Annuel <span class="badge bg-medical-100 text-medical-700 ml-1">-20%</span></span>
+            </div>
+
+            <div class="mt-10 w-full text-left">
+                <h2 class="text-xl font-bold text-slate-900">Professionnels de santé</h2>
+
+                <div class="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-3">
+                    {% for plan in pro_plans %}
+                    <div class="card flex flex-col {% if plan.slug == 'professional-pro' %}border-2 border-medical-600 relative{% endif %}">
+                        {% if plan.slug == 'professional-pro' %}
+                        <span class="absolute -top-3 left-1/2 -translate-x-1/2 badge bg-medical-600 text-white">Le plus populaire</span>
+                        {% endif %}
+                        <h3 class="text-base font-bold text-slate-900">{{ plan.name }}</h3>
+                        <div class="mt-4">
+                            <span x-show="!annual" class="text-3xl font-bold text-medical-700">{{ plan.monthly_price|floatformat:0 }} XAF</span>
+                            <span x-show="annual" x-cloak class="text-3xl font-bold text-medical-700">{{ plan.annual_price|floatformat:0 }} XAF</span>
+                            <span class="text-sm text-slate-500" x-show="!annual">/mois</span>
+                            <span class="text-sm text-slate-500" x-show="annual" x-cloak>/an</span>
+                        </div>
+                        <p class="mt-2 text-sm text-slate-500">{{ plan.description }}</p>
+                        <ul class="mt-4 flex-1 space-y-2 text-sm">
+                            {% for feature_key in plan.features %}
+                            <li class="flex items-center gap-2 text-slate-600">
+                                <svg class="h-4 w-4 shrink-0 text-medical-600" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/></svg>
+                                {{ features|get_item:feature_key|default:feature_key }}
+                            </li>
+                            {% endfor %}
+                        </ul>
+                        {% if request.user.is_authenticated and request.user.is_professional %}
+                        <a href="{% url 'subscriptions:checkout' %}?plan={{ plan.slug }}" class="btn-primary mt-6 w-full text-center">Choisir {{ plan.name }}</a>
+                        {% else %}
+                        <a href="{% url 'accounts:register_professional' %}" class="btn-primary mt-6 w-full text-center">Commencer gratuitement</a>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <h2 class="mt-16 text-xl font-bold text-slate-900">Établissements de santé</h2>
+                <div class="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-3">
+                    {% for plan in clinic_plans %}
+                    <div class="card flex flex-col {% if plan.slug == 'professional-clinic' %}border-2 border-trust-600 relative{% endif %}">
+                        {% if plan.slug == 'professional-clinic' %}
+                        <span class="absolute -top-3 left-1/2 -translate-x-1/2 badge bg-trust-600 text-white">Recommandé</span>
+                        {% endif %}
+                        <h3 class="text-base font-bold text-slate-900">{{ plan.name }}</h3>
+                        <div class="mt-4">
+                            <span x-show="!annual" class="text-3xl font-bold text-trust-700">{{ plan.monthly_price|floatformat:0 }} XAF</span>
+                            <span x-show="annual" x-cloak class="text-3xl font-bold text-trust-700">{{ plan.annual_price|floatformat:0 }} XAF</span>
+                            <span class="text-sm text-slate-500" x-show="!annual">/mois</span>
+                            <span class="text-sm text-slate-500" x-show="annual" x-cloak>/an</span>
+                        </div>
+                        <p class="mt-2 text-sm text-slate-500">{{ plan.description }}</p>
+                        <ul class="mt-4 flex-1 space-y-2 text-sm">
+                            {% for feature_key in plan.features %}
+                            <li class="flex items-center gap-2 text-slate-600">
+                                <svg class="h-4 w-4 shrink-0 text-trust-600" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/></svg>
+                                {{ features|get_item:feature_key|default:feature_key }}
+                            </li>
+                            {% endfor %}
+                        </ul>
+                        {% if request.user.is_authenticated and request.user.is_clinic_admin %}
+                        <a href="{% url 'subscriptions:checkout' %}?plan={{ plan.slug }}" class="btn-secondary mt-6 w-full text-center">Choisir {{ plan.name }}</a>
+                        {% else %}
+                        <a href="{% url 'accounts:register_clinic' %}" class="btn-secondary mt-6 w-full text-center">Inscrire mon établissement</a>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mx-auto max-w-4xl px-6 py-16 lg:px-8">
+    <h2 class="section-title text-center">Questions fréquentes</h2>
+    <div class="mt-8 space-y-3" x-data="{ active: null }">
+        {% for q, a in faq %}
+        <div class="card">
+            <button type="button" class="flex w-full items-center justify-between text-left" @click="active = active === {{ forloop.counter }} ? null : {{ forloop.counter }}">
+                <span class="text-sm font-semibold text-slate-900">{{ q }}</span>
+                <span class="text-slate-400" x-text="active === {{ forloop.counter }} ? '−' : '+'"></span>
+            </button>
+            <p x-show="active === {{ forloop.counter }}" x-transition class="mt-3 text-sm text-slate-600">{{ a }}</p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="bg-trust-700 py-16">
+    <div class="mx-auto max-w-3xl px-6 text-center">
+        <h2 class="text-3xl font-bold text-white">14 jours d'essai gratuit pour tout nouveau compte</h2>
+        <p class="mt-4 text-trust-100">Aucune carte bancaire requise pour démarrer. Profitez de toutes les fonctionnalités Professional pendant 14 jours.</p>
+        <div class="mt-8 flex flex-col gap-4 sm:flex-row sm:justify-center">
+            <a href="{% url 'accounts:register_professional' %}" class="btn-primary px-8 py-3">Je suis professionnel</a>
+            <a href="{% url 'accounts:register_clinic' %}" class="btn-outline border-white/30 bg-white/5 px-8 py-3 text-white hover:bg-white/10 hover:text-white">J'ai un établissement</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

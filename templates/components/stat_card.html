@@ -1,0 +1,23 @@
+{% comment %}
+Carte statistique premium, cliquable si `href` est fourni, avec compteur animé.
+Usage :
+{% include "components/stat_card.html" with label="Utilisateurs" value=stats.users.total icon="users" color="green" href=some_url %}
+Paramètres optionnels : suffix (ex. "XAF"), href, color (green|blue|amber|red|slate, défaut slate).
+{% endcomment %}
+<{% if href %}a href="{{ href }}"{% else %}div{% endif %} class="card group relative flex min-h-[104px] items-start gap-3 transition hover:-translate-y-0.5 hover:shadow-lg{% if href %} cursor-pointer{% endif %}">
+    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl {% if color == 'green' %}bg-medical-50 text-medical-700{% elif color == 'blue' %}bg-trust-50 text-trust-700{% elif color == 'amber' %}bg-amber-50 text-amber-600{% elif color == 'red' %}bg-red-50 text-red-600{% else %}bg-slate-100 text-slate-600{% endif %}">
+        {% include "components/icon.html" with name=icon class="h-5 w-5" %}
+    </span>
+    <span class="min-w-0 flex-1 {% if href %}pr-5{% endif %}">
+        <span class="block truncate text-[0.7rem] font-medium uppercase tracking-wide text-slate-400" title="{{ label }}">{{ label }}</span>
+        <span class="mt-1.5 flex items-baseline gap-1">
+            <span class="js-counter text-2xl font-bold leading-none text-slate-900" data-target="{{ value|default:0 }}">0</span>
+            {% if suffix %}<span class="text-sm font-medium text-slate-400">{{ suffix }}</span>{% endif %}
+        </span>
+    </span>
+    {% if href %}
+    <span class="absolute right-4 top-4 shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-medical-600">
+        {% include "components/icon.html" with name="arrow-right" class="h-3.5 w-3.5" %}
+    </span>
+    {% endif %}
+</{% if href %}a{% else %}div{% endif %}>

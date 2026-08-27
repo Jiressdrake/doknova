@@ -1,0 +1,31 @@
+{% extends base_layout %}
+{% block topbar_title %}Notifications{% endblock %}
+{% block content %}
+<div class="flex items-center justify-between">
+    <h1 class="text-2xl font-bold text-slate-900">Notifications</h1>
+    <button
+        type="button"
+        class="btn-outline"
+        hx-post="{% url 'notifications:mark_all_read' %}"
+        hx-on::after-request="window.location.reload()"
+    >
+        Tout marquer comme lu
+    </button>
+</div>
+
+<div class="mt-6 space-y-3">
+    {% for notification in notifications %}
+    <div class="card flex items-start justify-between {% if not notification.is_read %}border-l-4 border-l-medical-600{% endif %}">
+        <div>
+            <p class="text-sm font-semibold text-slate-900">{{ notification.title }}</p>
+            <p class="mt-1 text-sm text-slate-600">{{ notification.body }}</p>
+            <p class="mt-2 text-xs text-slate-400">{{ notification.created_at|date:"d F Y à H:i" }}</p>
+        </div>
+    </div>
+    {% empty %}
+    {% include "components/empty_state.html" with title="Aucune notification" %}
+    {% endfor %}
+</div>
+
+{% include "components/pagination.html" with page_obj=page_obj %}
+{% endblock %}

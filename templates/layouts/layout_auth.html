@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="flex min-h-screen min-h-[100dvh] items-center justify-center bg-slate-50 px-4 pb-24 pt-12 lg:pb-12">
+    <div class="w-full max-w-md">
+        <div class="mb-8 text-center">
+            <a href="{% url 'core:home' %}" class="text-2xl font-bold text-medical-700">DokNova</a>
+        </div>
+        <div class="card">
+            {% block auth_content %}{% endblock %}
+        </div>
+    </div>
+</div>
+{% include "components/bottom_nav_mobile.html" %}
+{% endblock %}

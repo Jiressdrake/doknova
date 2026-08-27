@@ -1,0 +1,21 @@
+{% extends "layouts/layout_admin.html" %}
+{% block topbar_title %}Nouvel utilisateur{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold text-slate-900">Créer un utilisateur</h1>
+<p class="mt-1 text-sm text-slate-500">Choisissez le type de compte à créer.</p>
+
+<div class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-3">
+    <a href="{% url 'dashboard:admin_user_create_patient' %}" class="card transition hover:shadow-lg">
+        <h2 class="text-base font-semibold text-slate-900">Patient</h2>
+        <p class="mt-2 text-sm text-slate-500">Compte patient avec dossier médical.</p>
+    </a>
+    <a href="{% url 'dashboard:admin_user_create_professional' %}" class="card transition hover:shadow-lg">
+        <h2 class="text-base font-semibold text-slate-900">Professionnel de santé</h2>
+        <p class="mt-2 text-sm text-slate-500">Compte praticien — restera en attente de validation dans la file dédiée.</p>
+    </a>
+    <a href="{% url 'dashboard:admin_user_create_clinic' %}" class="card transition hover:shadow-lg">
+        <h2 class="text-base font-semibold text-slate-900">Établissement</h2>
+        <p class="mt-2 text-sm text-slate-500">Compte établissement et sa clinique principale.</p>
+    </a>
+</div>
+{% endblock %}
