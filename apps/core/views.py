@@ -1,7 +1,9 @@
 from django.contrib import messages
 from django.contrib.staticfiles import finders
+from django.db.models import Count, Q
 from django.http import Http404, HttpResponse
 from django.urls import reverse_lazy
+from django.utils import timezone
 from django.views.generic import FormView, TemplateView
 
 from .forms import ContactForm
@@ -22,6 +24,23 @@ def service_worker(request):
 
 class HomeView(TemplateView):
     template_name = "pages/public/home.html"
+
+    def get_context_data(self, **kwargs):
+        from apps.professionals.models import ProfessionalProfile, Specialty
+
+        context = super().get_context_data(**kwargs)
+        approved = ProfessionalProfile.ValidationStatus.APPROVED
+        context["specialties"] = Specialty.objects.annotate(
+            professional_count=Count(
+                "professionals",
+                filter=Q(professionals__validation_status=approved),
+                distinct=True,
+            )
+        )
+        context["professional_total"] = ProfessionalProfile.objects.filter(
+            validation_status=approved
+        ).count()
+        return context
 
 
 class LegalPageView(TemplateView):
@@ -88,7 +107,9 @@ class SearchView(TemplateView):
     template_name = "pages/public/search.html"
 
     def get_template_names(self):
-        if self.request.htmx:
+        # `boosted` distingue une navigation SPA (qui attend la page entiere)
+        # d'un vrai appel htmx depuis le formulaire (qui n'attend que la liste).
+        if self.request.htmx and not self.request.htmx.boosted:
             return ["pages/public/_search_results.html"]
         return [self.template_name]
 
@@ -108,7 +129,14 @@ class SearchView(TemplateView):
                 search_date = datetime.date.fromisoformat(context["date"])
             except ValueError:
                 context["date"] = ""
+        context["teleconsultation"] = self.request.GET.get("teleconsultation") == "1"
+        context["today_iso"] = timezone.localdate().isoformat()
+        context["is_today"] = context["date"] == context["today_iso"]
         context["results"] = search_professionals(
-            query=context["query"], specialty_slug=context["specialty"], city=context["city"], date=search_date
+            query=context["query"],
+            specialty_slug=context["specialty"],
+            city=context["city"],
+            date=search_date,
+            teleconsultation=context["teleconsultation"],
         )
         return context

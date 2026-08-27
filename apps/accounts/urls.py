@@ -13,6 +13,10 @@ urlpatterns = [
     path("inscription/etablissement/", views.RegisterClinicView.as_view(), name="register_clinic"),
     path("verification-email/<uuid:token>/", views.verify_email, name="verify_email"),
     path("profil/", views.ProfileEditView.as_view(), name="profile_edit"),
+    path("mot-de-passe/modifier/", views.PasswordChangeView.as_view(), name="password_change"),
+    path("certification/", views.AccountVerificationView.as_view(), name="verification"),
+    path("certification/renvoyer-email/", views.resend_verification_email, name="resend_verification"),
+    path("langue/", views.set_language_preference, name="set_language"),
     path(
         "mot-de-passe/oublie/",
         auth_views.PasswordResetView.as_view(

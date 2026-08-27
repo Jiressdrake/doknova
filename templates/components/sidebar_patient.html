@@ -1,23 +1,26 @@
-<nav class="flex h-full flex-col gap-1 px-4 py-6">
-    <a href="{% url 'core:home' %}" class="mb-6 px-2 text-xl font-bold text-medical-700">DokNova</a>
+<nav>
+    <a href="{% url 'core:home' %}" class="brand">
+        <span class="brand-mark">D</span>
+        DokNova
+    </a>
 
-    <a href="{% url 'dashboard:patient_dashboard' %}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium {% if request.resolver_match.url_name == 'patient_dashboard' %}bg-medical-50 text-medical-700{% else %}text-slate-600 hover:bg-slate-50{% endif %}">
+    <a href="{% url 'dashboard:patient_dashboard' %}" class="{% if request.resolver_match.url_name == 'patient_dashboard' %}active{% endif %}">
         Tableau de bord
     </a>
-    <a href="{% url 'appointments:appointment_list' %}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium {% if 'appointments' in request.resolver_match.namespace %}bg-medical-50 text-medical-700{% else %}text-slate-600 hover:bg-slate-50{% endif %}">
+    <a href="{% url 'appointments:appointment_list' %}" class="{% if 'appointments' in request.resolver_match.namespace %}active{% endif %}">
         Mes rendez-vous
     </a>
-    <a href="{% url 'appointments:booking_wizard' %}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50">
+    <a href="{% url 'appointments:booking_wizard' %}">
         Prendre rendez-vous
     </a>
-    <a href="{% url 'patients:medical_record' %}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium {% if request.resolver_match.url_name == 'medical_record' %}bg-medical-50 text-medical-700{% else %}text-slate-600 hover:bg-slate-50{% endif %}">
+    <a href="{% url 'patients:medical_record' %}" class="{% if request.resolver_match.url_name == 'medical_record' %}active{% endif %}">
         Dossier médical
     </a>
-    <a href="{% url 'messaging:conversation_list' %}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium {% if request.resolver_match.namespace == 'messaging' %}bg-medical-50 text-medical-700{% else %}text-slate-600 hover:bg-slate-50{% endif %}">
+    <a href="{% url 'messaging:conversation_list' %}" class="{% if request.resolver_match.namespace == 'messaging' %}active{% endif %}">
         Messages
         {% if unread_messages_count %}<span class="badge bg-medical-600 text-white">{{ unread_messages_count }}</span>{% endif %}
     </a>
-    <a href="{% url 'notifications:list' %}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50">
+    <a href="{% url 'notifications:list' %}">
         Notifications
     </a>
 </nav>

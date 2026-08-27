@@ -15,11 +15,12 @@
         </button>
     </div>
 
-    <div class="mt-6 grid grid-cols-3 gap-3 sm:grid-cols-4">
+    <h3 class="mt-6 text-base font-bold text-slate-900">Créneaux disponibles</h3>
+    <div class="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-4">
         {% for slot in slots %}
         <button
             type="button"
-            class="rounded-lg border border-slate-200 py-2.5 text-sm font-medium text-slate-700 hover:border-medical-400 hover:text-medical-700"
+            class="slot"
             hx-get="{% url 'appointments:booking_wizard' %}?step=confirm&professional={{ professional.pk }}&slot={{ slot.token }}"
             hx-target="#booking-wizard"
             hx-push-url="true"

@@ -36,7 +36,7 @@ def create_professional_profile(
     return profile
 
 
-def search_professionals(query="", specialty_slug="", city="", date=None):
+def search_professionals(query="", specialty_slug="", city="", date=None, teleconsultation=False):
     queryset = (
         ProfessionalProfile.objects.filter(validation_status=ProfessionalProfile.ValidationStatus.APPROVED)
         .select_related("user", "clinic")
@@ -54,6 +54,8 @@ def search_professionals(query="", specialty_slug="", city="", date=None):
         queryset = queryset.filter(
             Q(city_normalized__icontains=normalize_text(city)) | Q(clinic__city__icontains=city)
         )
+    if teleconsultation:
+        queryset = queryset.filter(accepts_teleconsultation=True)
     if date:
         from apps.appointments.services import get_available_slots
 

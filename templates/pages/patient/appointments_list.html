@@ -1,26 +1,40 @@
 {% extends base_layout %}
 {% block topbar_title %}Mes rendez-vous{% endblock %}
 {% block content %}
-<div class="flex items-center justify-between">
-    <h1 class="text-2xl font-bold text-slate-900">Mes rendez-vous</h1>
-    <a href="{% url 'appointments:booking_wizard' %}" class="btn-primary">Nouveau rendez-vous</a>
-</div>
+<div>
+    <div class="flex items-center justify-between gap-3">
+        <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Mes rendez-vous</h1>
+        {% if request.user.is_patient %}
+        <a href="{% url 'appointments:booking_wizard' %}" class="btn-primary hidden sm:inline-flex">
+            {% include "components/icon.html" with name="plus" class="h-4 w-4" %}
+            Nouveau rendez-vous
+        </a>
+        {% endif %}
+    </div>
 
-<div class="mt-6 space-y-3">
-    {% for appointment in appointments %}
-    <a href="{% url 'appointments:appointment_detail' pk=appointment.pk %}" class="card flex items-center justify-between hover:shadow-lg">
-        <div>
-            <p class="text-sm font-semibold text-slate-900">
-                {% if request.user.is_patient %}{{ appointment.professional.user.get_full_name }}{% else %}{{ appointment.patient.user.get_full_name }}{% endif %}
-            </p>
-            <p class="text-sm text-slate-500">{{ appointment.start_at|date:"l d F Y à H:i" }} · {{ appointment.get_location_type_display }}</p>
-        </div>
-        {% include "components/badge_status.html" with status=appointment.status status_display=appointment.get_status_display %}
+    <div class="tabs mt-5">
+        <a href="?tab=upcoming" class="tab {% if tab == 'upcoming' %}tab-active{% endif %}">À venir</a>
+        <a href="?tab=past" class="tab {% if tab == 'past' %}tab-active{% endif %}">Passés</a>
+    </div>
+
+    <div class="mt-4 space-y-2.5">
+        {% for appointment in appointments %}
+            {% include "components/appointment_row.html" with appointment=appointment %}
+        {% empty %}
+            {% if tab == 'past' %}
+                {% include "components/empty_state.html" with title="Aucun rendez-vous passé" description="Vos consultations terminées apparaîtront ici." %}
+            {% else %}
+                {% include "components/empty_state.html" with title="Aucun rendez-vous à venir" description="Prenez rendez-vous avec un professionnel de santé dès maintenant." %}
+            {% endif %}
+        {% endfor %}
+    </div>
+
+    {% include "components/pagination.html" with page_obj=page_obj %}
+
+    {% if request.user.is_patient %}
+    <a href="{% url 'appointments:booking_wizard' %}" class="fab sm:hidden" aria-label="Nouveau rendez-vous">
+        {% include "components/icon.html" with name="plus" class="h-6 w-6" %}
     </a>
-    {% empty %}
-    {% include "components/empty_state.html" with title="Aucun rendez-vous" description="Votre historique de rendez-vous apparaîtra ici." %}
-    {% endfor %}
+    {% endif %}
 </div>
-
-{% include "components/pagination.html" with page_obj=page_obj %}
 {% endblock %}

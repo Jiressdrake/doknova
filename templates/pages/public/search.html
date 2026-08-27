@@ -1,33 +1,66 @@
 {% extends "layouts/layout_public.html" %}
+{% block title %}Trouver un médecin — {{ SITE_NAME }}{% endblock %}
 {% block content %}
-<section class="mx-auto max-w-7xl px-6 py-12 lg:px-8">
-    <h1 class="section-title">Trouver un médecin</h1>
 
-    <form
-        class="card mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
-        hx-get="{% url 'core:search' %}"
-        hx-target="#search-results"
-        hx-swap="outerHTML"
-        hx-push-url="true"
-        hx-trigger="keyup changed delay:400ms from:find input, change from:find input, submit"
-    >
-        <div>
-            <label class="label" for="q">Nom du praticien ou spécialité</label>
-            <input type="text" id="q" name="q" value="{{ query }}" class="input" placeholder="Ex : Dr Mballa, Cardiologie">
-        </div>
-        <div>
-            <label class="label" for="ville">Ville</label>
-            <input type="text" id="ville" name="ville" value="{{ city }}" class="input" placeholder="Ex : Douala, Yaoundé">
-        </div>
-        <div>
-            <label class="label" for="date">Date</label>
-            <input type="date" id="date" name="date" value="{{ date }}" class="input">
-        </div>
-        <div class="flex items-end">
-            <button type="submit" class="btn-primary btn-cut w-full">Rechercher</button>
-        </div>
-    </form>
+{# --- En-tête bleu de recherche -------------------------------------------- #}
+<section class="hero-search">
+    <div class="mx-auto max-w-3xl px-5 pb-7 pt-6 lg:px-8">
+        <h1 class="text-xl font-bold">Rechercher</h1>
 
+        <form
+            id="search-form"
+            class="mt-4 space-y-3"
+            x-data="{ filtersOpen: {% if date %}true{% else %}false{% endif %} }"
+            hx-get="{% url 'core:search' %}"
+            hx-target="#search-results"
+            hx-swap="outerHTML"
+            hx-push-url="true"
+            hx-trigger="keyup changed delay:400ms from:find input[type=text], change from:find input, submit"
+        >
+            <div class="searchbar">
+                <span class="shrink-0 text-slate-400">{% include "components/icon.html" with name="stethoscope" class="h-4 w-4" %}</span>
+                <input type="text" name="q" value="{{ query }}" placeholder="Spécialité ou nom (ex : Cardiologue)" aria-label="Spécialité ou nom du praticien">
+                <button type="submit" class="searchbar-submit" aria-label="Rechercher">
+                    {% include "components/icon.html" with name="search" class="h-4 w-4" %}
+                </button>
+            </div>
+
+            <div class="searchbar">
+                <span class="shrink-0 text-slate-400">{% include "components/icon.html" with name="map-pin" class="h-4 w-4" %}</span>
+                <input type="text" name="ville" value="{{ city }}" placeholder="Ville ou quartier" aria-label="Ville">
+            </div>
+
+            {% if teleconsultation %}<input type="hidden" name="teleconsultation" value="1">{% endif %}
+
+            {# --- Filtres -------------------------------------------------- #}
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+                <button type="button" class="chip bg-white/10 text-white border-white/25 hover:text-white" @click="filtersOpen = !filtersOpen">
+                    {% include "components/icon.html" with name="filter" class="h-3.5 w-3.5" %}
+                    Filtres
+                </button>
+
+                <a href="{% url 'core:search' %}?q={{ query|urlencode }}&ville={{ city|urlencode }}{% if teleconsultation %}&teleconsultation=1{% endif %}{% if not is_today %}&date={{ today_iso }}{% endif %}"
+                   class="chip {% if is_today %}chip-active{% else %}bg-white/10 text-white border-white/25 hover:text-white{% endif %}">
+                    Disponible aujourd'hui
+                </a>
+
+                <a href="{% url 'core:search' %}?q={{ query|urlencode }}&ville={{ city|urlencode }}{% if date %}&date={{ date }}{% endif %}{% if not teleconsultation %}&teleconsultation=1{% endif %}"
+                   class="chip {% if teleconsultation %}chip-active{% else %}bg-white/10 text-white border-white/25 hover:text-white{% endif %}">
+                    Téléconsultation
+                </a>
+            </div>
+
+            <div x-show="filtersOpen" x-cloak x-transition class="rounded-2xl bg-white/10 p-3.5">
+                <label for="date" class="mb-1.5 block text-xs font-semibold text-white/80">Disponible à une date précise</label>
+                <input type="date" id="date" name="date" value="{{ date }}" class="!rounded-xl !border-white/20 !bg-white/95">
+            </div>
+        </form>
+    </div>
+</section>
+
+{# --- Résultats ------------------------------------------------------------ #}
+<section class="mx-auto max-w-3xl px-5 py-6 lg:px-8">
     {% include "pages/public/_search_results.html" %}
 </section>
+
 {% endblock %}

@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import date, timedelta
 
 from django.contrib import messages
 from django.shortcuts import redirect
@@ -34,6 +34,38 @@ class ProfessionalDetailView(DetailView):
             from apps.messaging.services import can_message
 
             context["can_message"] = can_message(self.request.user.patient_profile, self.object)
+
+        from apps.appointments.services import get_available_slots
+
+        today = timezone.localdate()
+        slots = get_available_slots(self.object, today, today + timedelta(days=13))
+
+        slots_by_day = {}
+        for slot_start, _slot_end in slots:
+            slots_by_day.setdefault(timezone.localtime(slot_start).date(), []).append(
+                timezone.localtime(slot_start)
+            )
+
+        selected_date = None
+        requested = self.request.GET.get("date")
+        if requested:
+            try:
+                selected_date = date.fromisoformat(requested)
+            except ValueError:
+                selected_date = None
+        if selected_date not in slots_by_day:
+            selected_date = min(slots_by_day) if slots_by_day else None
+
+        context["day_options"] = [
+            {
+                "date": day,
+                "has_slots": day in slots_by_day,
+                "is_selected": day == selected_date,
+            }
+            for day in (today + timedelta(days=offset) for offset in range(14))
+        ]
+        context["selected_date"] = selected_date
+        context["day_slots"] = slots_by_day.get(selected_date, [])[:12]
         return context
 
 

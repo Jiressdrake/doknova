@@ -1,11 +1,14 @@
 {% extends "base.html" %}
 {% block body %}
     {% include "components/navbar_public.html" %}
-    <main class="pt-20 pb-16 lg:pb-0">
+    <main id="page-content" class="pt-20">
         {% block content %}{% endblock %}
     </main>
-    <div class="hidden lg:block">
-        {% include "components/footer.html" %}
-    </div>
+    {% comment %}
+    Le pied de page est desormais visible aussi en mobile (il porte les
+    coordonnees et les mentions legales) ; sa marge basse degage la barre
+    de navigation mobile.
+    {% endcomment %}
+    {% block footer %}{% include "components/footer.html" %}{% endblock %}
     {% include "components/bottom_nav_mobile.html" %}
 {% endblock %}

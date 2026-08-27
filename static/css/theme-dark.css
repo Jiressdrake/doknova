@@ -1,0 +1,319 @@
+/* ==========================================================================
+   DokNova — Thème sombre
+   Charge APRÈS dist/output.css : les règles ci-dessous, préfixées par
+   [data-theme="dark"], l'emportent donc sur les utilitaires Tailwind.
+
+   Approche : plutôt que d'ajouter une variante `dark:` sur chaque utilitaire
+   des ~110 gabarits, on redéfinit ici les surfaces du design system et la
+   poignée d'utilitaires réellement utilisés dans les pages. C'est un
+   compromis assumé — voir les notes de livraison.
+   ========================================================================== */
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --dn-canvas: #0b1220;
+  --dn-surface: #131c2e;
+  --dn-surface-2: #1a2438;
+  --dn-border: #25324c;
+  --dn-text: #e6edf7;
+  --dn-text-2: #a9b8d0;
+  --dn-text-3: #8395b1;
+
+  /* Variables de l'app-shell */
+  --app-bg: var(--dn-canvas);
+  --app-panel: var(--dn-surface);
+  --app-panel-strong: var(--dn-surface);
+  --app-sidebar: var(--dn-surface);
+  --app-border: var(--dn-border);
+  --app-primary-soft: #1b2a4a;
+  --app-text: var(--dn-text);
+  --app-muted: var(--dn-text-2);
+}
+
+/* ---------------------------------------------------------------- Socle -- */
+
+[data-theme="dark"] body {
+  background-color: var(--dn-canvas);
+  color: var(--dn-text);
+}
+
+[data-theme="dark"] .app-shell,
+[data-theme="dark"] .app-main {
+  background-color: var(--dn-canvas);
+}
+
+[data-theme="dark"] .app-topbar,
+[data-theme="dark"] .app-sidebar {
+  background-color: var(--dn-surface);
+  border-color: var(--dn-border);
+}
+
+[data-theme="dark"] .app-topbar .menu-button {
+  background-color: var(--dn-surface-2);
+  border-color: var(--dn-border);
+  color: var(--dn-text);
+}
+
+[data-theme="dark"] .app-topbar .topbar-pill {
+  background-color: var(--dn-surface-2);
+  border-color: var(--dn-border);
+  color: var(--dn-text-2);
+}
+
+/* ------------------------------------------------------------ Utilitaires */
+
+[data-theme="dark"] .bg-white,
+[data-theme="dark"] .bg-white\/95,
+[data-theme="dark"] .bg-white\/90,
+[data-theme="dark"] .bg-white\/80 {
+  background-color: var(--dn-surface);
+}
+
+[data-theme="dark"] .bg-slate-50,
+[data-theme="dark"] .bg-slate-100 {
+  background-color: var(--dn-surface-2);
+}
+
+[data-theme="dark"] .text-slate-900,
+[data-theme="dark"] .text-slate-800,
+[data-theme="dark"] .text-medical-900,
+[data-theme="dark"] .text-medical-950 {
+  color: var(--dn-text);
+}
+
+[data-theme="dark"] .text-slate-700,
+[data-theme="dark"] .text-slate-600 {
+  color: var(--dn-text-2);
+}
+
+[data-theme="dark"] .text-slate-500,
+[data-theme="dark"] .text-slate-400 {
+  color: var(--dn-text-3);
+}
+
+[data-theme="dark"] .border-slate-100,
+[data-theme="dark"] .border-slate-200,
+[data-theme="dark"] .border-slate-300,
+[data-theme="dark"] .border-hairline,
+[data-theme="dark"] .divide-hairline > * + * {
+  border-color: var(--dn-border);
+}
+
+[data-theme="dark"] .bg-medical-50 {
+  background-color: #1b2a4a;
+}
+[data-theme="dark"] .text-medical-700,
+[data-theme="dark"] .text-medical-600 {
+  color: #93b4fd;
+}
+[data-theme="dark"] .bg-care-50 {
+  background-color: #103027;
+}
+[data-theme="dark"] .text-care-700,
+[data-theme="dark"] .text-care-600,
+[data-theme="dark"] .text-care-800 {
+  color: #6ee7b7;
+}
+[data-theme="dark"] .bg-trust-50 {
+  background-color: #37220f;
+}
+[data-theme="dark"] .text-trust-700,
+[data-theme="dark"] .text-trust-600 {
+  color: #fdba74;
+}
+[data-theme="dark"] .bg-red-50 {
+  background-color: #3a1a1c;
+}
+[data-theme="dark"] .text-red-700,
+[data-theme="dark"] .text-red-600 {
+  color: #fca5a5;
+}
+
+/* -------------------------------------------------------- Composants ---- */
+
+[data-theme="dark"] .card,
+[data-theme="dark"] .specialty-card {
+  background-color: var(--dn-surface);
+  border-color: var(--dn-border);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px -12px rgba(0, 0, 0, 0.7);
+}
+
+[data-theme="dark"] .specialty-card-name {
+  color: var(--dn-text);
+}
+
+[data-theme="dark"] .specialty-card-icon {
+  background: linear-gradient(135deg, #1b2a4a 0%, #22355c 100%);
+  color: #93b4fd;
+}
+
+[data-theme="dark"] .specialty-card-go {
+  background-color: #1b2a4a;
+  color: #93b4fd;
+}
+
+[data-theme="dark"] .searchbar,
+[data-theme="dark"] .nav-search {
+  background-color: var(--dn-surface-2);
+  border-color: var(--dn-border);
+  box-shadow: none;
+}
+[data-theme="dark"] .searchbar input,
+[data-theme="dark"] .nav-search input {
+  color: var(--dn-text);
+}
+[data-theme="dark"] .searchbar input::placeholder,
+[data-theme="dark"] .nav-search input::placeholder {
+  color: var(--dn-text-3);
+}
+
+[data-theme="dark"] .nav-icon {
+  color: var(--dn-text-2);
+}
+[data-theme="dark"] .nav-icon:hover {
+  background-color: var(--dn-surface-2);
+  color: #93b4fd;
+}
+
+[data-theme="dark"] .nav-badge,
+[data-theme="dark"] .tabbar-badge {
+  border-color: var(--dn-surface);
+}
+
+[data-theme="dark"] .tabbar {
+  background-color: rgba(19, 28, 46, 0.94);
+  border-color: var(--dn-border);
+  box-shadow:
+    0 18px 40px -12px rgba(0, 0, 0, 0.8),
+    0 4px 12px -4px rgba(0, 0, 0, 0.5);
+}
+[data-theme="dark"] .tabbar-item {
+  color: var(--dn-text-2);
+}
+[data-theme="dark"] .tabbar-item:hover {
+  background-color: var(--dn-surface-2);
+  color: #93b4fd;
+}
+
+[data-theme="dark"] .chip,
+[data-theme="dark"] .slot,
+[data-theme="dark"] .daypill {
+  background-color: var(--dn-surface-2);
+  border-color: var(--dn-border);
+  color: var(--dn-text-2);
+}
+[data-theme="dark"] .chip-active,
+[data-theme="dark"] .daypill-active {
+  color: #fff;
+}
+[data-theme="dark"] .chip-active {
+  background-color: #1b2a4a;
+  color: #93b4fd;
+}
+
+[data-theme="dark"] .datebox,
+[data-theme="dark"] .list-row-icon,
+[data-theme="dark"] .banner-info {
+  background-color: #1b2a4a;
+  color: #93b4fd;
+}
+[data-theme="dark"] .banner-info {
+  color: #c9dbff;
+}
+
+[data-theme="dark"] .list-row {
+  color: var(--dn-text-2);
+}
+[data-theme="dark"] .list-row + .list-row,
+[data-theme="dark"] .tabs {
+  border-color: var(--dn-border);
+}
+
+[data-theme="dark"] .pill-soft {
+  background-color: #1b2a4a;
+  border-color: #25406e;
+  color: #93b4fd;
+}
+[data-theme="dark"] .pill-care {
+  background-color: #103027;
+  color: #6ee7b7;
+}
+
+[data-theme="dark"] .badge-neutral {
+  background-color: var(--dn-surface-2);
+  color: var(--dn-text-2);
+}
+[data-theme="dark"] .badge-success {
+  background-color: #103027;
+  color: #6ee7b7;
+}
+[data-theme="dark"] .badge-warning {
+  background-color: #37220f;
+  color: #fdba74;
+}
+[data-theme="dark"] .badge-danger {
+  background-color: #3a1a1c;
+  color: #fca5a5;
+}
+
+/* ------------------------------------------------------------ Formulaires */
+
+[data-theme="dark"] input[type="text"],
+[data-theme="dark"] input[type="email"],
+[data-theme="dark"] input[type="password"],
+[data-theme="dark"] input[type="date"],
+[data-theme="dark"] input[type="time"],
+[data-theme="dark"] input[type="number"],
+[data-theme="dark"] input[type="tel"],
+[data-theme="dark"] input[type="url"],
+[data-theme="dark"] input[type="file"],
+[data-theme="dark"] textarea,
+[data-theme="dark"] select {
+  background-color: var(--dn-surface-2);
+  border-color: var(--dn-border);
+  color: var(--dn-text);
+}
+
+[data-theme="dark"] label,
+[data-theme="dark"] .label {
+  color: var(--dn-text-2);
+}
+
+[data-theme="dark"] .btn-outline {
+  background-color: var(--dn-surface-2);
+  border-color: var(--dn-border);
+  color: var(--dn-text);
+}
+[data-theme="dark"] .btn-outline:hover {
+  border-color: #3b6df6;
+  color: #93b4fd;
+}
+[data-theme="dark"] .btn-ghost {
+  color: var(--dn-text-2);
+}
+[data-theme="dark"] .btn-ghost:hover {
+  background-color: var(--dn-surface-2);
+}
+
+/* Menu burger et sélecteurs segmentés */
+[data-theme="dark"] .menu-label {
+  color: var(--dn-text-3);
+}
+[data-theme="dark"] .menu-row {
+  color: var(--dn-text-2);
+}
+[data-theme="dark"] .menu-row:hover {
+  background-color: var(--dn-surface-2);
+  color: #93b4fd;
+}
+[data-theme="dark"] .segmented {
+  background-color: var(--dn-surface-2);
+}
+[data-theme="dark"] .segmented-option {
+  color: var(--dn-text-2);
+}
+[data-theme="dark"] .segmented-option-active {
+  background-color: var(--dn-surface);
+  color: #93b4fd;
+}

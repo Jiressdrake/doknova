@@ -1,4 +1,5 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db.models import Count
 from django.shortcuts import redirect
 from django.utils import timezone
 from django.views import View
@@ -40,6 +41,15 @@ class PatientDashboardView(RoleRequiredMixin, TemplateView):
         context["unread_notifications"] = Notification.objects.filter(
             recipient=self.request.user, is_read=False
         ).count()
+        context["featured_professionals"] = (
+            ProfessionalProfile.objects.filter(
+                validation_status=ProfessionalProfile.ValidationStatus.APPROVED
+            )
+            .select_related("user", "clinic")
+            .prefetch_related("specialties")
+            .annotate(appointment_count=Count("appointments"))
+            .order_by("-appointment_count", "user__last_name")[:8]
+        )
         return context
 
 

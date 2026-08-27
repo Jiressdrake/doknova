@@ -48,7 +48,7 @@
         </dl>
 
         <div class="mt-6 flex flex-wrap gap-3">
-            {% if appointment.location_type == 'TELECONSULTATION' and appointment.status == 'CONFIRMED' %}
+            {% if appointment.location_type == 'TELECONSULTATION' and appointment.status == 'CONFIRMED' and appointment.teleconsultation_session %}
             <a href="{% url 'teleconsultation:room' room_token=appointment.teleconsultation_session.room_token %}" class="btn-primary">Rejoindre la téléconsultation</a>
             {% endif %}
             {% if appointment.status == 'CONFIRMED' or appointment.status == 'PENDING' %}

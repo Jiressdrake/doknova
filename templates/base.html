@@ -13,13 +13,55 @@
     <link rel="icon" type="image/png" sizes="16x16" href="{% static 'img/icons/favicon-16x16.png' %}">
     <link rel="apple-touch-icon" href="{% static 'img/icons/apple-touch-icon.png' %}">
     <link rel="manifest" href="{% static 'manifest.webmanifest' %}">
-    <meta name="theme-color" content="#17356D">
+    <meta name="theme-color" content="#1A56DB">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="DokNova">
     <link rel="stylesheet" href="{% static 'dist/output.css' %}">
+    <link rel="stylesheet" href="{% static 'css/app-shell.css' %}">
+    <link rel="stylesheet" href="{% static 'css/theme-dark.css' %}">
     {% block extra_css %}{% endblock %}
+
+    {% comment %}
+    Applique le theme avant le premier rendu pour eviter le flash blanc.
+    Doit rester en ligne et synchrone : un fichier externe arriverait trop tard.
+    {% endcomment %}
+    <script>
+        (function () {
+            var KEY = "dn-theme";
+            function resolve(pref) {
+                if (pref === "dark" || pref === "light") return pref;
+                return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+                    ? "dark" : "light";
+            }
+            function apply(pref) {
+                var root = document.documentElement;
+                root.setAttribute("data-theme", resolve(pref));
+                root.setAttribute("data-theme-pref", pref);
+            }
+            var stored = "system";
+            try { stored = localStorage.getItem(KEY) || "system"; } catch (e) {}
+            apply(stored);
+
+            window.dnTheme = {
+                get: function () {
+                    return document.documentElement.getAttribute("data-theme-pref") || "system";
+                },
+                set: function (pref) {
+                    try { localStorage.setItem(KEY, pref); } catch (e) {}
+                    apply(pref);
+                }
+            };
+
+            // Suit les changements systeme tant que l'utilisateur n'a pas choisi.
+            if (window.matchMedia) {
+                window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () {
+                    if (window.dnTheme.get() === "system") apply("system");
+                });
+            }
+        })();
+    </script>
 
     <script src="{% static 'vendor/htmx/htmx.min.js' %}" defer></script>
     <script src="{% static 'vendor/alpinejs/alpine.min.js' %}" defer></script>
@@ -31,15 +73,60 @@
     {% include "components/toast.html" %}
     {% include "components/pwa_install_button.html" %}
 
-    {% block body %}
-    {% endblock %}
+    {# Indicateur de chargement des navigations SPA #}
+    <div id="route-progress" class="route-progress" aria-hidden="true"></div>
+
+    {% comment %}
+    #app-root englobe toute l'ossature de la page (barres de navigation
+    comprises) : c'est lui qu'on remplace lors d'une navigation SPA. Cibler
+    seulement #page-content ne suffirait pas, car la barre du bas vit en
+    dehors et les pages n'utilisent pas toutes le meme layout.
+    Le JS specifique a la page est inclus dedans pour etre rejoue apres echange.
+    {% endcomment %}
+    <div id="app-root">
+        {% block body %}
+        {% endblock %}
+
+        {% block extra_js %}{% endblock %}
+    </div>
 
     <script src="{% static 'js/app.js' %}" defer></script>
-    {% block extra_js %}{% endblock %}
     <script>
         if ("serviceWorker" in navigator) {
             window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js"));
         }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const pageContent = document.getElementById("page-content");
+            if (!pageContent) return;
+
+            const setupSpaLinks = () => {
+                document.querySelectorAll("a[href]").forEach((link) => {
+                    if (link.closest("[data-no-spa]") || link.hasAttribute("hx-boost")) return;
+
+                    const href = link.getAttribute("href");
+                    if (!href || href.startsWith("#") || href.startsWith("mailto:") || href.startsWith("tel:") || href.startsWith("javascript:")) return;
+
+                    const url = new URL(href, window.location.origin);
+                    if (url.origin !== window.location.origin) return;
+
+                    link.setAttribute("hx-boost", "true");
+                    link.setAttribute("hx-target", "#page-content");
+                    link.setAttribute("hx-push-url", "true");
+                    link.setAttribute("hx-select", "#page-content");
+                });
+            };
+
+            setupSpaLinks();
+            // htmx n'observe que les elements qu'il a deja traites : sans ce
+            // process(), les attributs poses ci-dessus restent sans effet.
+            if (window.htmx) window.htmx.process(document.body);
+
+            document.addEventListener("htmx:afterSwap", () => {
+                setupSpaLinks();
+                if (window.htmx) window.htmx.process(document.body);
+            });
+        });
     </script>
 </body>
 </html>

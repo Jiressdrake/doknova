@@ -1,26 +1,59 @@
 {% extends "layouts/layout_patient.html" %}
 {% block topbar_title %}Dossier médical{% endblock %}
 {% block content %}
-<h1 class="text-2xl font-bold text-slate-900">Mon dossier médical</h1>
-<p class="mt-1 text-sm text-slate-500">L'ensemble de vos notes de consultation, prescriptions et résultats.</p>
+<div>
+    <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Mon dossier médical</h1>
 
-<div class="mt-6 space-y-3">
-    {% for entry in entries %}
-    <div class="card">
-        <div class="flex items-center justify-between">
-            <p class="text-sm font-semibold text-slate-900">{{ entry.title }}</p>
-            <span class="badge bg-trust-50 text-trust-700">{{ entry.get_entry_type_display }}</span>
-        </div>
-        <p class="mt-1 text-xs text-slate-400">{{ entry.created_at|date:"d F Y" }} {% if entry.author %}— {{ entry.author.get_full_name }}{% endif %}</p>
-        {% if entry.content %}<p class="mt-3 text-sm text-slate-600">{{ entry.content }}</p>{% endif %}
-        {% if entry.attachment %}
-        <a href="{{ entry.attachment.url }}" class="mt-3 inline-flex text-sm font-medium text-medical-700 hover:underline">Voir la pièce jointe</a>
-        {% endif %}
+    {# --- Rappel de confidentialité ---------------------------------------- #}
+    <div class="banner-info mt-4">
+        <span class="mt-0.5 shrink-0 text-medical-600">{% include "components/icon.html" with name="lock" class="h-5 w-5" %}</span>
+        <p>
+            Vos données de santé sont chiffrées et accessibles uniquement par vous et
+            les professionnels de santé que vous avez autorisés.
+        </p>
     </div>
-    {% empty %}
-    {% include "components/empty_state.html" with title="Aucune entrée" description="Votre dossier médical s'enrichira au fil de vos consultations." %}
-    {% endfor %}
-</div>
 
-{% include "components/pagination.html" with page_obj=page_obj %}
+    {# --- Catégories -------------------------------------------------------- #}
+    <div class="card mt-4 py-1">
+        <a href="{% url 'patients:medical_record' %}" class="list-row {% if not active_type %}text-medical-700{% endif %}">
+            <span class="list-row-icon">{% include "components/icon.html" with name="folder" class="h-[18px] w-[18px]" %}</span>
+            <span class="flex-1">Tout le dossier</span>
+            <span class="text-slate-300">{% include "components/icon.html" with name="chevron-right" class="h-4 w-4" %}</span>
+        </a>
+        {% for category in categories %}
+        <a href="?type={{ category.value }}" class="list-row {% if active_type == category.value %}text-medical-700{% endif %}">
+            <span class="list-row-icon">{% include "components/icon.html" with name=category.icon class="h-[18px] w-[18px]" %}</span>
+            <span class="flex-1">{{ category.label }}</span>
+            {% if category.count %}<span class="badge badge-neutral">{{ category.count }}</span>{% endif %}
+            <span class="text-slate-300">{% include "components/icon.html" with name="chevron-right" class="h-4 w-4" %}</span>
+        </a>
+        {% endfor %}
+    </div>
+
+    {# --- Entrées ----------------------------------------------------------- #}
+    <div class="mt-5 space-y-3">
+        {% for entry in entries %}
+        <div class="card">
+            <div class="flex items-start justify-between gap-3">
+                <p class="text-[0.95rem] font-bold text-slate-900">{{ entry.title }}</p>
+                <span class="badge bg-medical-50 text-medical-700">{{ entry.get_entry_type_display }}</span>
+            </div>
+            <p class="mt-1 text-xs text-slate-400">
+                {{ entry.created_at|date:"d F Y" }}{% if entry.author %} — {{ entry.author.get_full_name }}{% endif %}
+            </p>
+            {% if entry.content %}<p class="mt-3 text-sm leading-6 text-slate-600">{{ entry.content }}</p>{% endif %}
+            {% if entry.attachment %}
+            <a href="{{ entry.attachment.url }}" class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-medical-600 hover:text-medical-700">
+                {% include "components/icon.html" with name="document" class="h-4 w-4" %}
+                Voir la pièce jointe
+            </a>
+            {% endif %}
+        </div>
+        {% empty %}
+            {% include "components/empty_state.html" with title="Aucune entrée" description="Votre dossier médical s'enrichira au fil de vos consultations." %}
+        {% endfor %}
+    </div>
+
+    {% include "components/pagination.html" with page_obj=page_obj %}
+</div>
 {% endblock %}

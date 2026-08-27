@@ -1,58 +1,208 @@
-{% load static %}
+{% load static i18n %}
+{% comment %}
+Barre de navigation publique, volontairement iconographique : chaque entrée
+est une icône avec une infobulle au survol (attribut data-tip) et un
+aria-label pour les lecteurs d'écran. Les libellés texte restent affichés
+dans le panneau mobile, où l'espace le permet.
+{% endcomment %}
+{% get_current_language as LANGUAGE_CODE %}
+{% get_available_languages as LANGUAGES %}
+{% get_language_info_list for LANGUAGES as language_list %}
+{% url 'core:home' as home_url %}
+{% if request.user.is_authenticated %}
+    {% if request.user.is_patient %}
+        {% url 'patients:medical_record' as record_url %}
+    {% else %}
+        {% url 'dashboard:redirect' as record_url %}
+    {% endif %}
+    {% url 'notifications:list' as notifications_url %}
+{% else %}
+    {% url 'accounts:login' as record_url %}
+    {% url 'accounts:login' as notifications_url %}
+{% endif %}
+
 <header
     x-data="{ open: false, scrolled: false }"
     @scroll.window="scrolled = window.scrollY > 12"
-    :class="scrolled ? 'bg-white/95 shadow-premium border-slate-100' : 'bg-white/70 border-transparent'"
+    :class="scrolled ? 'bg-white/95 shadow-premium border-hairline' : 'bg-white/80 border-transparent'"
     class="fixed inset-x-0 top-0 z-50 border-b backdrop-blur-md transition-all duration-300"
 >
-    <nav class="mx-auto flex max-w-7xl items-center justify-between px-6 lg:px-8" :class="scrolled ? 'py-3' : 'py-5'" style="transition: padding 300ms ease">
-        <a href="{% url 'core:home' %}" class="flex items-center gap-2.5 shrink-0">
-            <img src="{% static 'img/logo-mark.svg' %}" alt="DokNova" class="h-9 w-9">
-            <span class="text-xl font-bold tracking-tight text-medical-900">DokNova</span>
+    <nav class="mx-auto flex max-w-7xl items-center gap-4 px-6 lg:px-8" :class="scrolled ? 'py-2.5' : 'py-3.5'" style="transition: padding 300ms ease">
+
+        {# --- Logo --- #}
+        <a href="{{ home_url }}" class="flex shrink-0 items-center gap-2.5" aria-label="{{ SITE_NAME }} — accueil">
+            <img src="{% static 'img/logo-mark.svg' %}" alt="" class="h-9 w-9">
+            <span class="text-xl font-bold tracking-tight text-medical-900">{{ SITE_NAME }}</span>
         </a>
 
-        <div class="hidden items-center gap-8 lg:flex">
-            <a href="{% url 'core:home' %}" class="text-sm font-medium transition-colors {% if request.resolver_match.url_name == 'home' %}text-medical-700{% else %}text-slate-600 hover:text-medical-700{% endif %}">Accueil</a>
-            <a href="{% url 'core:search' %}" class="text-sm font-medium transition-colors {% if request.resolver_match.url_name == 'search' %}text-medical-700{% else %}text-slate-600 hover:text-medical-700{% endif %}">Trouver un professionnel</a>
-            <a href="{% url 'subscriptions:pricing' %}" class="text-sm font-medium transition-colors {% if request.resolver_match.url_name == 'pricing' %}text-medical-700{% else %}text-slate-600 hover:text-medical-700{% endif %}">Tarifs</a>
-            <a href="{% url 'core:faq' %}" class="text-sm font-medium transition-colors {% if request.resolver_match.url_name == 'faq' %}text-medical-700{% else %}text-slate-600 hover:text-medical-700{% endif %}">FAQ</a>
-            <a href="{% url 'core:about' %}" class="text-sm font-medium transition-colors {% if request.resolver_match.url_name == 'about' %}text-medical-700{% else %}text-slate-600 hover:text-medical-700{% endif %}">À propos</a>
-            <a href="{% url 'core:contact' %}" class="text-sm font-medium transition-colors {% if request.resolver_match.url_name == 'contact' %}text-medical-700{% else %}text-slate-600 hover:text-medical-700{% endif %}">Contact</a>
+        {# --- Recherche --- #}
+        <form action="{% url 'core:search' %}" method="get" class="nav-search ml-auto hidden w-48 lg:flex xl:w-60">
+            <span class="shrink-0 text-slate-500">{% include "components/icon.html" with name="search" class="h-4 w-4" %}</span>
+            <input type="text" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Rechercher" aria-label="Rechercher une spécialité ou un praticien">
+            <button type="submit" aria-label="Lancer la recherche">
+                {% include "components/icon.html" with name="arrow-right" class="h-3.5 w-3.5" %}
+            </button>
+        </form>
+
+        {# --- Menu principal (icônes) --- #}
+        <div class="hidden items-center gap-1 lg:flex">
+            <a href="{{ home_url }}" data-tip="Accueil" aria-label="Accueil"
+               class="nav-icon {% if request.resolver_match.url_name == 'home' %}nav-icon-active{% endif %}">
+                {% include "components/icon.html" with name="home" class="h-[22px] w-[22px]" %}
+            </a>
+            <a href="{{ home_url }}#specialites" data-tip="Spécialistes" aria-label="Spécialistes" class="nav-icon">
+                {% include "components/icon.html" with name="stethoscope" class="h-[22px] w-[22px]" %}
+            </a>
+            <a href="{% url 'core:search' %}?teleconsultation=1" data-tip="Téléconsultation" aria-label="Téléconsultation"
+               class="nav-icon {% if request.resolver_match.url_name == 'search' %}nav-icon-active{% endif %}">
+                {% include "components/icon.html" with name="video" class="h-[22px] w-[22px]" %}
+            </a>
+            <a href="{{ record_url }}" data-tip="Mon dossier" aria-label="Mon dossier" class="nav-icon">
+                {% include "components/icon.html" with name="folder" class="h-[22px] w-[22px]" %}
+            </a>
         </div>
 
-        <div class="hidden items-center gap-3 lg:flex">
+        {# --- Notifications + session --- #}
+        <div class="ml-auto flex shrink-0 items-center gap-1 lg:ml-1 lg:border-l lg:border-hairline lg:pl-2">
+            <a href="{{ notifications_url }}" data-tip="Notifications" aria-label="Notifications{% if unread_notifications_count %} ({{ unread_notifications_count }} non lues){% endif %}" class="nav-icon">
+                {% include "components/icon.html" with name="bell" class="h-[22px] w-[22px]" %}
+                {% if unread_notifications_count %}
+                <span class="nav-badge">{{ unread_notifications_count }}</span>
+                {% endif %}
+            </a>
+
             {% if request.user.is_authenticated %}
-                <a href="{% url 'dashboard:redirect' %}" class="btn-outline">Mon espace</a>
+            <a href="{% url 'dashboard:redirect' %}" class="nav-avatar" aria-label="Mon espace" title="Mon espace">
+                {{ request.user.first_name|first|default:request.user.email|first|upper }}
+            </a>
             {% else %}
-                <a href="{% url 'accounts:login' %}" class="btn-ghost">Se connecter</a>
-                <a href="{% url 'appointments:booking_wizard' %}" class="btn-accent">Prendre rendez-vous</a>
+            <a href="{% url 'accounts:login' %}" data-tip="Se connecter" aria-label="Se connecter" class="nav-icon">
+                {% include "components/icon.html" with name="user" class="h-[22px] w-[22px]" %}
+            </a>
             {% endif %}
-        </div>
 
-        <button type="button" class="text-slate-600 lg:hidden" @click="open = !open" aria-label="Menu">
-            <svg x-show="!open" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5M3.75 17.25h16.5" />
-            </svg>
-            <svg x-show="open" x-cloak xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-        </button>
+            {# --- Bouton menu mobile --- #}
+            <button type="button" class="nav-icon lg:hidden" @click="open = !open" :aria-expanded="open" aria-label="Menu">
+                <svg x-show="!open" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5M3.75 17.25h16.5" />
+                </svg>
+                <svg x-show="open" x-cloak xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
     </nav>
 
-    <div x-show="open" x-transition x-cloak class="space-y-1 border-t border-slate-100 bg-white px-6 py-4 lg:hidden">
-        <a href="{% url 'core:home' %}" class="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">Accueil</a>
-        <a href="{% url 'core:search' %}" class="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">Trouver un professionnel</a>
-        <a href="{% url 'subscriptions:pricing' %}" class="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">Tarifs</a>
-        <a href="{% url 'core:faq' %}" class="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">FAQ</a>
-        <a href="{% url 'core:about' %}" class="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">À propos</a>
-        <a href="{% url 'core:contact' %}" class="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">Contact</a>
-        <div class="mt-4 flex flex-col gap-2 border-t border-slate-100 pt-4">
-            {% if request.user.is_authenticated %}
-                <a href="{% url 'dashboard:redirect' %}" class="btn-outline w-full">Mon espace</a>
-            {% else %}
-                <a href="{% url 'accounts:login' %}" class="btn-ghost w-full">Se connecter</a>
-                <a href="{% url 'appointments:booking_wizard' %}" class="btn-accent w-full">Prendre rendez-vous</a>
+    {# --- Panneau mobile --- #}
+    <div x-show="open" x-transition x-cloak
+         class="max-h-[calc(100vh-4.5rem)] overflow-y-auto border-t border-hairline bg-white px-4 pb-6 pt-4 lg:hidden">
+
+        <form action="{% url 'core:search' %}" method="get" class="nav-search">
+            <span class="shrink-0 text-slate-500">{% include "components/icon.html" with name="search" class="h-4 w-4" %}</span>
+            <input type="text" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Rechercher" aria-label="Rechercher une spécialité ou un praticien">
+            <button type="submit" aria-label="Lancer la recherche">
+                {% include "components/icon.html" with name="arrow-right" class="h-3.5 w-3.5" %}
+            </button>
+        </form>
+
+        {# ---------------- Navigation ---------------- #}
+        <p class="menu-label">Navigation</p>
+        <a href="{{ home_url }}" class="menu-row">
+            {% include "components/icon.html" with name="home" class="h-[19px] w-[19px]" %} Accueil
+        </a>
+        <a href="{{ home_url }}#specialites" class="menu-row">
+            {% include "components/icon.html" with name="stethoscope" class="h-[19px] w-[19px]" %} Spécialistes
+        </a>
+        <a href="{% url 'core:search' %}?teleconsultation=1" class="menu-row">
+            {% include "components/icon.html" with name="video" class="h-[19px] w-[19px]" %} Téléconsultation
+        </a>
+        <a href="{{ record_url }}" class="menu-row">
+            {% include "components/icon.html" with name="folder" class="h-[19px] w-[19px]" %} Mon dossier
+        </a>
+        <a href="{{ notifications_url }}" class="menu-row">
+            {% include "components/icon.html" with name="bell" class="h-[19px] w-[19px]" %} Notifications
+            {% if unread_notifications_count %}
+            <span class="badge badge-warning ml-auto">{{ unread_notifications_count }}</span>
             {% endif %}
+        </a>
+
+        {# ---------------- Compte ---------------- #}
+        <p class="menu-label">Paramètres du compte</p>
+        {% if request.user.is_authenticated %}
+        <a href="{% url 'accounts:profile_edit' %}" class="menu-row">
+            {% include "components/icon.html" with name="user" class="h-[19px] w-[19px]" %} Informations personnelles
+        </a>
+        <a href="{% url 'accounts:password_change' %}" class="menu-row">
+            {% include "components/icon.html" with name="lock" class="h-[19px] w-[19px]" %} Changer le mot de passe
+        </a>
+        <a href="{% url 'accounts:verification' %}" class="menu-row">
+            {% include "components/icon.html" with name="shield-check" class="h-[19px] w-[19px]" %} Certification du compte
+            {% if request.user.is_email_verified %}
+            <span class="badge badge-success ml-auto">Vérifié</span>
+            {% else %}
+            <span class="badge badge-warning ml-auto">À vérifier</span>
+            {% endif %}
+        </a>
+        <a href="{% url 'dashboard:redirect' %}" class="menu-row">
+            {% include "components/icon.html" with name="settings" class="h-[19px] w-[19px]" %} Mon espace
+        </a>
+        <form method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="menu-row menu-row-danger">
+                {% include "components/icon.html" with name="logout" class="h-[19px] w-[19px]" %} Déconnexion
+            </button>
+        </form>
+        {% else %}
+        <a href="{% url 'accounts:login' %}" class="menu-row">
+            {% include "components/icon.html" with name="user" class="h-[19px] w-[19px]" %} Se connecter
+        </a>
+        <a href="{% url 'accounts:register_patient' %}" class="menu-row">
+            {% include "components/icon.html" with name="plus" class="h-[19px] w-[19px]" %} Créer un compte
+        </a>
+        {% endif %}
+
+        {# ---------------- Préférences ---------------- #}
+        <p class="menu-label">Préférences</p>
+
+        <div class="px-3">
+            <p class="mb-1.5 flex items-center gap-2 text-xs font-semibold text-slate-500">
+                {% include "components/icon.html" with name="sun" class="h-4 w-4" %} Thème
+            </p>
+            <div class="segmented" x-data="{ pref: (window.dnTheme ? window.dnTheme.get() : 'system') }" role="group" aria-label="Choix du thème">
+                <button type="button" class="segmented-option" :class="pref === 'light' && 'segmented-option-active'"
+                        :aria-pressed="pref === 'light'" @click="pref = 'light'; window.dnTheme.set('light')">
+                    {% include "components/icon.html" with name="sun" class="h-4 w-4" %} Clair
+                </button>
+                <button type="button" class="segmented-option" :class="pref === 'dark' && 'segmented-option-active'"
+                        :aria-pressed="pref === 'dark'" @click="pref = 'dark'; window.dnTheme.set('dark')">
+                    {% include "components/icon.html" with name="moon" class="h-4 w-4" %} Sombre
+                </button>
+                <button type="button" class="segmented-option" :class="pref === 'system' && 'segmented-option-active'"
+                        :aria-pressed="pref === 'system'" @click="pref = 'system'; window.dnTheme.set('system')">
+                    {% include "components/icon.html" with name="monitor" class="h-4 w-4" %} Système
+                </button>
+            </div>
+        </div>
+
+        <div class="mt-4 px-3">
+            <p class="mb-1.5 flex items-center gap-2 text-xs font-semibold text-slate-500">
+                {% include "components/icon.html" with name="globe" class="h-4 w-4" %} Langue
+            </p>
+            <form method="post" action="{% url 'accounts:set_language' %}" class="segmented">
+                {% csrf_token %}
+                {% comment %}
+                name_local affiche chaque langue dans sa propre langue
+                (« Français », « English ») plutot que traduite dans la langue
+                courante : c'est ce qui permet a un anglophone de se retrouver.
+                {% endcomment %}
+                {% for language in language_list %}
+                <button type="submit" name="language" value="{{ language.code }}"
+                        class="segmented-option {% if LANGUAGE_CODE|slice:':2' == language.code %}segmented-option-active{% endif %}"
+                        {% if LANGUAGE_CODE|slice:':2' == language.code %}aria-current="true"{% endif %}>
+                    {{ language.name_local|capfirst }}
+                </button>
+                {% endfor %}
+            </form>
         </div>
     </div>
 </header>

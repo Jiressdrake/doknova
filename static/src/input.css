@@ -1,33 +1,63 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/forms";
 
-@theme {
-  --color-medical-50: #eff3fb;
-  --color-medical-100: #dce6f6;
-  --color-medical-200: #b9cdec;
-  --color-medical-300: #8fadde;
-  --color-medical-400: #5d85c9;
-  --color-medical-500: #3862ac;
-  --color-medical-600: #254b8c;
-  --color-medical-700: #17356d;
-  --color-medical-800: #102855;
-  --color-medical-900: #0b1d3e;
-  --color-medical-950: #060f22;
+/* ==========================================================================
+   DokNova — Design system
+   Aligné sur la maquette produit (static/img/ff.jpeg) :
+   bleu roi + orange accent, surfaces blanches très arrondies,
+   ombres douces sur fond gris-bleu clair.
+   ========================================================================== */
 
-  --color-trust-50: #fff2eb;
-  --color-trust-100: #fee2d2;
-  --color-trust-200: #fec5a5;
-  --color-trust-300: #fda26d;
-  --color-trust-400: #fc7f36;
-  --color-trust-500: #fb5f04;
-  --color-trust-600: #dd5303;
-  --color-trust-700: #c94900;
-  --color-trust-800: #a13d02;
-  --color-trust-900: #7e2f02;
-  --color-trust-950: #501e01;
+@theme {
+  /* Bleu roi : couleur primaire (boutons, états actifs, bandeaux) */
+  --color-medical-50: #eff4ff;
+  --color-medical-100: #dbe6fe;
+  --color-medical-200: #bfd3fe;
+  --color-medical-300: #93b4fd;
+  --color-medical-400: #6090fa;
+  --color-medical-500: #3b6df6;
+  --color-medical-600: #1a56db;
+  --color-medical-700: #1543b4;
+  --color-medical-800: #173a91;
+  --color-medical-900: #183575;
+  --color-medical-950: #122154;
+
+  /* Orange : couleur d'accent (CTA de réservation, tuiles, actif mobile) */
+  --color-trust-50: #fff7ed;
+  --color-trust-100: #ffedd5;
+  --color-trust-200: #fed7aa;
+  --color-trust-300: #fdba74;
+  --color-trust-400: #fb923c;
+  --color-trust-500: #f97316;
+  --color-trust-600: #ea6a08;
+  --color-trust-700: #c2540a;
+  --color-trust-800: #9a4310;
+  --color-trust-900: #7c3a11;
+  --color-trust-950: #431b06;
+
+  /* Vert : couleur de réassurance (disponibilité, sécurité, confirmations) */
+  --color-care-50: #ecfdf5;
+  --color-care-100: #d1fae5;
+  --color-care-200: #a7f3d0;
+  --color-care-300: #6ee7b7;
+  --color-care-400: #34d399;
+  --color-care-500: #10b981;
+  --color-care-600: #059669;
+  --color-care-700: #047857;
+  --color-care-800: #065f46;
+  --color-care-900: #064e3b;
+  --color-care-950: #022c22;
+
+  /* Surfaces */
+  --color-canvas: #f4f6fb;
+  --color-hairline: #eef1f7;
 
   --font-sans: "Inter", system-ui, sans-serif;
-  --shadow-premium: 0 4px 24px -4px rgba(15, 23, 42, 0.08), 0 2px 8px -2px rgba(15, 23, 42, 0.04);
+
+  --shadow-premium: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px -12px rgba(16, 24, 40, 0.14);
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px -12px rgba(16, 24, 40, 0.14);
+  --shadow-float: 0 12px 32px -12px rgba(16, 24, 40, 0.24);
+
   --radius-xl2: 1.25rem;
 }
 
@@ -57,12 +87,12 @@
   select {
     display: block;
     width: 100%;
-    border-radius: 0.5rem;
+    border-radius: 0.875rem;
     border: 1px solid var(--color-slate-200);
     font-size: 0.875rem;
     color: var(--color-slate-900);
-    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-    padding: 0.5rem 0.75rem;
+    box-shadow: none;
+    padding: 0.65rem 0.9rem;
   }
 
   input[type="text"]:focus,
@@ -78,7 +108,7 @@
     border-color: var(--color-medical-500);
     outline: 2px solid transparent;
     outline-offset: 2px;
-    box-shadow: 0 0 0 1px var(--color-medical-500);
+    box-shadow: 0 0 0 3px rgba(26, 86, 219, 0.12);
   }
 
   label {
@@ -91,6 +121,7 @@
 }
 
 @layer components {
+  /* ---------- Boutons ---------- */
   .btn,
   .btn-primary,
   .btn-secondary,
@@ -100,11 +131,11 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border-radius: 0.75rem;
-    padding: 0.625rem 1.25rem;
+    border-radius: 0.875rem;
+    padding: 0.7rem 1.25rem;
     font-size: 0.875rem;
     font-weight: 600;
-    transition: background-color 150ms;
+    transition: background-color 150ms, color 150ms, border-color 150ms, box-shadow 150ms;
   }
   .btn:disabled,
   .btn-primary:disabled,
@@ -118,7 +149,7 @@
   .btn-primary {
     background-color: var(--color-medical-600);
     color: #fff;
-    box-shadow: var(--shadow-premium);
+    box-shadow: 0 8px 20px -10px rgba(26, 86, 219, 0.7);
   }
   .btn-primary:hover {
     background-color: var(--color-medical-700);
@@ -132,30 +163,33 @@
     background-color: var(--color-trust-100);
   }
 
+  /* CTA de réservation (orange plein, comme « Réserver ce créneau ») */
   .btn-accent {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    padding: 0.625rem 1.25rem;
+    border-radius: 0.875rem;
+    padding: 0.7rem 1.25rem;
     font-size: 0.875rem;
     font-weight: 600;
-    background-color: var(--color-trust-600);
+    background-color: var(--color-trust-500);
     color: #fff;
-    box-shadow: var(--shadow-premium);
-    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+    box-shadow: 0 8px 20px -10px rgba(249, 115, 22, 0.8);
     transition: background-color 150ms;
   }
   .btn-accent:hover {
-    background-color: var(--color-trust-700);
+    background-color: var(--color-trust-600);
   }
   .btn-accent:disabled {
     cursor: not-allowed;
     opacity: 0.5;
   }
 
+  /* Conservé pour compatibilité : la maquette n'a pas de coins coupés,
+     l'ancien clip-path devient un simple arrondi. */
   .btn-cut {
-    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+    border-radius: 0.875rem;
   }
 
   .btn-outline {
@@ -175,12 +209,73 @@
     background-color: var(--color-slate-100);
   }
 
+  /* Bouton d'action flottant (écran « Mes rendez-vous ») */
+  .fab {
+    position: fixed;
+    right: 1.15rem;
+    bottom: 5.25rem;
+    z-index: 40;
+    display: inline-flex;
+    height: 3.5rem;
+    width: 3.5rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background-color: var(--color-trust-500);
+    color: #fff;
+    box-shadow: 0 14px 30px -10px rgba(249, 115, 22, 0.85);
+    transition: background-color 150ms, transform 150ms;
+  }
+  .fab:hover {
+    background-color: var(--color-trust-600);
+    transform: translateY(-1px);
+  }
+  @media (min-width: 1024px) {
+    .fab {
+      bottom: 1.75rem;
+    }
+  }
+
+  /* ---------- Surfaces ---------- */
   .card {
     border-radius: var(--radius-xl2);
-    border: 1px solid var(--color-slate-100);
+    border: 1px solid var(--color-hairline);
     background-color: #fff;
+    padding: 1.25rem;
+    box-shadow: var(--shadow-card);
+  }
+
+  /* Carte cliquable (résultat de recherche, ligne de rendez-vous) */
+  .card-link {
+    transition: box-shadow 160ms, transform 160ms, border-color 160ms;
+  }
+  .card-link:hover {
+    border-color: var(--color-medical-200);
+    box-shadow: var(--shadow-float);
+    transform: translateY(-1px);
+  }
+
+  /* Bandeau bleu dégradé (« Prenez soin de votre santé ») */
+  .banner-primary {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-xl2);
+    background: linear-gradient(135deg, #1a56db 0%, #1543b4 55%, #173a91 100%);
+    color: #fff;
     padding: 1.5rem;
-    box-shadow: var(--shadow-premium);
+    box-shadow: 0 18px 36px -18px rgba(21, 67, 180, 0.85);
+  }
+
+  /* Bandeau d'information doux (« Vos données sont sécurisées ») */
+  .banner-info {
+    display: flex;
+    gap: 0.85rem;
+    border-radius: 1rem;
+    background-color: var(--color-medical-50);
+    padding: 1rem;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--color-medical-900);
   }
 
   .label {
@@ -191,13 +286,308 @@
     color: var(--color-slate-700);
   }
 
+  /* ---------- Badges & pastilles ---------- */
   .badge {
     display: inline-flex;
     align-items: center;
+    gap: 0.3rem;
     border-radius: 9999px;
-    padding: 0.25rem 0.75rem;
+    padding: 0.25rem 0.7rem;
     font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .badge-success {
+    background-color: #e7f7ee;
+    color: #15803d;
+  }
+  .badge-warning {
+    background-color: var(--color-trust-100);
+    color: var(--color-trust-700);
+  }
+  .badge-danger {
+    background-color: #fee2e2;
+    color: #b91c1c;
+  }
+  .badge-neutral {
+    background-color: var(--color-slate-100);
+    color: var(--color-slate-600);
+  }
+
+  /* Pastille contour bleu clair (« Téléconsultation », « 15 ans d'expérience ») */
+  .pill-soft {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border-radius: 9999px;
+    border: 1px solid var(--color-medical-100);
+    background-color: var(--color-medical-50);
+    padding: 0.3rem 0.7rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-medical-700);
+  }
+
+  /* Filtres de la page recherche */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border-radius: 9999px;
+    border: 1px solid var(--color-slate-200);
+    background-color: #fff;
+    padding: 0.45rem 0.9rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-slate-600);
+    white-space: nowrap;
+    transition: all 150ms;
+  }
+  .chip:hover {
+    border-color: var(--color-medical-300);
+    color: var(--color-medical-700);
+  }
+  .chip-active {
+    border-color: var(--color-medical-200);
+    background-color: var(--color-medical-50);
+    color: var(--color-medical-700);
+  }
+
+  /* ---------- Créneaux & dates ---------- */
+  .slot {
+    display: inline-flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.75rem;
+    border: 1px solid var(--color-slate-200);
+    background-color: #fff;
+    padding: 0.7rem 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-slate-700);
+    transition: all 150ms;
+  }
+  .slot:hover {
+    border-color: var(--color-trust-300);
+    background-color: var(--color-trust-50);
+    color: var(--color-trust-700);
+  }
+  .slot-active,
+  .slot[aria-selected="true"] {
+    border-color: transparent;
+    background-color: var(--color-trust-500);
+    color: #fff;
+  }
+
+  .daypill {
+    display: flex;
+    min-width: 4.1rem;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.15rem;
+    border-radius: 0.9rem;
+    border: 1px solid var(--color-slate-200);
+    background-color: #fff;
+    padding: 0.6rem 0.5rem;
+    color: var(--color-slate-600);
+    transition: all 150ms;
+  }
+  .daypill:hover {
+    border-color: var(--color-medical-300);
+    color: var(--color-medical-700);
+  }
+  .daypill-active,
+  .daypill[aria-selected="true"] {
+    border-color: transparent;
+    background-color: var(--color-medical-600);
+    color: #fff;
+  }
+  .daypill-dow {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    opacity: 0.75;
+  }
+  .daypill-num {
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+  .daypill-month {
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    opacity: 0.75;
+  }
+
+  /* Bloc date à gauche d'un rendez-vous (MER. / 22 / MAI) */
+  .datebox {
+    display: flex;
+    min-width: 3.6rem;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.05rem;
+    border-radius: 0.9rem;
+    background-color: var(--color-medical-50);
+    padding: 0.55rem 0.4rem;
+    color: var(--color-medical-700);
+  }
+  .datebox-dow,
+  .datebox-month {
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    opacity: 0.8;
+  }
+  .datebox-num {
+    font-size: 1.25rem;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+
+  /* ---------- Tuiles d'accès rapide (accueil patient) ---------- */
+  .tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.55rem;
+    text-align: center;
+    font-size: 0.72rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--color-slate-600);
+  }
+  .tile-icon {
+    display: inline-flex;
+    height: 3.1rem;
+    width: 3.1rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 1rem;
+    color: #fff;
+    box-shadow: 0 10px 20px -12px rgba(16, 24, 40, 0.55);
+    transition: transform 150ms;
+  }
+  .tile:hover .tile-icon {
+    transform: translateY(-2px);
+  }
+  .tile-icon-orange {
+    background: linear-gradient(135deg, #fb923c 0%, #f97316 100%);
+  }
+  .tile-icon-blue {
+    background: linear-gradient(135deg, #3b6df6 0%, #1a56db 100%);
+  }
+
+  /* ---------- Lignes de liste (dossier médical) ---------- */
+  .list-row {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.95rem 0.25rem;
+    font-size: 0.9rem;
     font-weight: 500;
+    color: var(--color-slate-700);
+    transition: color 150ms;
+  }
+  .list-row + .list-row {
+    border-top: 1px solid var(--color-hairline);
+  }
+  .list-row:hover {
+    color: var(--color-medical-700);
+  }
+  .list-row-icon {
+    display: inline-flex;
+    height: 2.25rem;
+    width: 2.25rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.75rem;
+    background-color: var(--color-medical-50);
+    color: var(--color-medical-600);
+  }
+
+  /* ---------- Onglets (À venir / Passés) ---------- */
+  .tabs {
+    display: flex;
+    gap: 0.25rem;
+    border-bottom: 1px solid var(--color-hairline);
+  }
+  .tab {
+    position: relative;
+    padding: 0.75rem 1.1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-slate-500);
+    transition: color 150ms;
+  }
+  .tab:hover {
+    color: var(--color-slate-700);
+  }
+  .tab-active {
+    color: var(--color-trust-600);
+  }
+  .tab-active::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0.35rem;
+    bottom: -1px;
+    height: 2.5px;
+    border-radius: 9999px;
+    background-color: var(--color-trust-500);
+  }
+
+  /* ---------- Barre de recherche pilule ---------- */
+  .searchbar {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    border-radius: 9999px;
+    border: 1px solid var(--color-slate-200);
+    background-color: #fff;
+    padding: 0.15rem 0.15rem 0.15rem 1rem;
+    box-shadow: var(--shadow-card);
+  }
+  .searchbar input {
+    flex: 1;
+    min-width: 0;
+    border: 0 !important;
+    background: transparent;
+    padding: 0.65rem 0 !important;
+    box-shadow: none !important;
+    font-size: 0.875rem;
+  }
+  .searchbar input:focus {
+    box-shadow: none !important;
+    outline: none;
+  }
+  .searchbar-submit {
+    display: inline-flex;
+    height: 2.6rem;
+    width: 2.6rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background-color: var(--color-medical-600);
+    color: #fff;
+    transition: background-color 150ms;
+  }
+  .searchbar-submit:hover {
+    background-color: var(--color-medical-700);
+  }
+
+  /* En-tête bleu plein (écran « Rechercher ») */
+  .hero-search {
+    background: linear-gradient(135deg, #1a56db 0%, #1543b4 100%);
+    color: #fff;
   }
 
   .section-title {
@@ -210,6 +600,499 @@
     .section-title {
       font-size: 2.25rem;
     }
+  }
+
+  /* Carte de spécialité (grille de l'accueil) */
+  .specialty-card {
+    position: relative;
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    text-align: center;
+    border-radius: var(--radius-xl2);
+    border: 1px solid var(--color-hairline);
+    background-color: #fff;
+    padding: 1.5rem 0.9rem;
+    box-shadow: var(--shadow-card);
+    transition: box-shadow 200ms ease, transform 200ms ease, border-color 200ms ease;
+  }
+  .specialty-card-name {
+    margin-top: 0.85rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    color: var(--color-slate-900);
+  }
+  .specialty-card:hover {
+    border-color: var(--color-medical-200);
+    box-shadow: 0 18px 36px -20px rgba(16, 24, 40, 0.35);
+    transform: translateY(-3px);
+  }
+  .specialty-card-icon {
+    display: inline-flex;
+    height: 3.25rem;
+    width: 3.25rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 1rem;
+    background: linear-gradient(135deg, var(--color-medical-50) 0%, #e4edff 100%);
+    color: var(--color-medical-600);
+    transition: background 200ms ease, color 200ms ease;
+  }
+  .specialty-card:hover .specialty-card-icon {
+    background: linear-gradient(135deg, var(--color-medical-600) 0%, var(--color-medical-500) 100%);
+    color: #fff;
+  }
+
+  /* Fleche revelee au survol : remplace l'ancien bouton « Prendre rendez-vous ». */
+  .specialty-card-go {
+    position: absolute;
+    top: 0.7rem;
+    right: 0.7rem;
+    display: inline-flex;
+    height: 1.9rem;
+    width: 1.9rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background-color: var(--color-medical-50);
+    color: var(--color-medical-600);
+    opacity: 0;
+    transform: translateX(-4px);
+    transition: opacity 200ms ease, transform 200ms ease, background-color 200ms ease, color 200ms ease;
+  }
+  .specialty-card:hover .specialty-card-go,
+  .specialty-card:focus-visible .specialty-card-go {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  .specialty-card:focus-visible {
+    outline: 2px solid var(--color-medical-500);
+    outline-offset: 3px;
+  }
+
+  /* Pastille verte de disponibilité */
+  .pill-care {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border-radius: 9999px;
+    background-color: var(--color-care-50);
+    padding: 0.25rem 0.65rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--color-care-700);
+  }
+
+  /* ---------- Barre de navigation mobile (island flottante) ----------
+     Motif « pilule extensible » : les entrees inactives n'affichent que
+     leur icone, l'entree active s'elargit et revele son libelle. */
+  .tabbar {
+    position: fixed;
+    left: 0.7rem;
+    right: 0.7rem;
+    bottom: calc(0.7rem + env(safe-area-inset-bottom));
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0.35rem;
+    border-radius: 1.6rem;
+    background-color: rgba(255, 255, 255, 0.94);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid rgba(203, 213, 225, 0.9);
+    box-shadow:
+      0 18px 40px -12px rgba(16, 24, 40, 0.4),
+      0 4px 12px -4px rgba(16, 24, 40, 0.16),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+
+  /* Traits epaissis : les icones du jeu par defaut (stroke 1.5) etaient
+     trop fines pour rester lisibles a cette taille. */
+  .tabbar svg {
+    stroke-width: 2.1;
+  }
+  .tabbar-item-active svg {
+    stroke-width: 2.3;
+  }
+
+  .tabbar-item {
+    position: relative;
+    display: inline-flex;
+    flex: 1 1 0;
+    min-width: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    height: 3rem;
+    border-radius: 9999px;
+    color: var(--color-slate-700);
+    font-size: 0.76rem;
+    font-weight: 700;
+    overflow: hidden;
+    transition: flex-grow 260ms cubic-bezier(0.32, 0.72, 0, 1),
+                background-color 220ms ease,
+                color 220ms ease,
+                box-shadow 220ms ease;
+  }
+  .tabbar-item:hover {
+    background-color: var(--color-medical-50);
+    color: var(--color-medical-700);
+  }
+  .tabbar-item-active:hover {
+    background: linear-gradient(135deg, var(--color-medical-600) 0%, var(--color-medical-500) 100%);
+    color: #fff;
+  }
+  .tabbar-item:active {
+    transform: scale(0.94);
+  }
+
+  .tabbar-item-active {
+    flex-grow: 2.1;
+    background: linear-gradient(135deg, var(--color-medical-600) 0%, var(--color-medical-500) 100%);
+    color: #fff;
+    box-shadow: 0 10px 22px -8px rgba(26, 86, 219, 1);
+  }
+
+  .tabbar-icon {
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Le libelle n'existe que sur l'entree active. */
+  .tabbar-label {
+    max-width: 0;
+    opacity: 0;
+    white-space: nowrap;
+    letter-spacing: -0.01em;
+    transition: max-width 260ms cubic-bezier(0.32, 0.72, 0, 1), opacity 180ms ease;
+  }
+  .tabbar-item-active .tabbar-label {
+    max-width: 7rem;
+    opacity: 1;
+  }
+
+  .tabbar-badge {
+    position: absolute;
+    top: -0.3rem;
+    right: -0.45rem;
+    display: inline-flex;
+    min-width: 1rem;
+    height: 1rem;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0.2rem;
+    border-radius: 9999px;
+    border: 2px solid #fff;
+    background-color: var(--color-trust-500);
+    color: #fff;
+    font-size: 0.6rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .tabbar-item-active .tabbar-badge {
+    border-color: var(--color-medical-600);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tabbar-item,
+    .tabbar-label {
+      transition: none;
+    }
+    .tabbar-item:active {
+      transform: none;
+    }
+  }
+
+  /* Lien-icone de la navigation, avec infobulle (moins de texte affiche) */
+  .nav-icon {
+    position: relative;
+    display: inline-flex;
+    height: 2.6rem;
+    width: 2.6rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    color: var(--color-slate-700);
+    transition: background-color 150ms ease, color 150ms ease, transform 150ms ease;
+  }
+  /* Le jeu d'icones est dessine en trait 1.5 : trop fin pour une barre de
+     navigation, on l'epaissit ici. */
+  .nav-icon svg,
+  .nav-search svg {
+    stroke-width: 2.1;
+  }
+  .nav-icon:hover {
+    background-color: var(--color-medical-50);
+    color: var(--color-medical-700);
+  }
+  .nav-icon:active {
+    transform: scale(0.92);
+  }
+
+  /* Entree active : pastille bleue pleine, comme la pilule de la barre du bas. */
+  .nav-icon-active {
+    background: linear-gradient(135deg, var(--color-medical-600) 0%, var(--color-medical-500) 100%);
+    color: #fff;
+    box-shadow: 0 8px 18px -8px rgba(26, 86, 219, 0.95);
+  }
+  .nav-icon-active:hover {
+    background: linear-gradient(135deg, var(--color-medical-600) 0%, var(--color-medical-500) 100%);
+    color: #fff;
+  }
+  .nav-icon-active .nav-badge {
+    border-color: var(--color-medical-600);
+  }
+
+  .nav-icon::after {
+    content: attr(data-tip);
+    position: absolute;
+    top: calc(100% + 0.45rem);
+    left: 50%;
+    transform: translateX(-50%) translateY(-3px);
+    padding: 0.3rem 0.6rem;
+    border-radius: 0.5rem;
+    background-color: var(--color-slate-900);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 150ms ease, transform 150ms ease;
+    z-index: 20;
+  }
+  .nav-icon:hover::after,
+  .nav-icon:focus-visible::after {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nav-icon::after {
+      transition: none;
+    }
+  }
+
+  /* Pastille de comptage (notifications) */
+  .nav-badge {
+    position: absolute;
+    top: 0.15rem;
+    right: 0.15rem;
+    display: inline-flex;
+    min-width: 1.05rem;
+    height: 1.05rem;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0.22rem;
+    border-radius: 9999px;
+    border: 2px solid #fff;
+    background-color: var(--color-trust-500);
+    color: #fff;
+    font-size: 0.62rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  /* Pastille utilisateur de la navigation */
+  .nav-avatar {
+    display: inline-flex;
+    height: 2.5rem;
+    width: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background: linear-gradient(135deg, #3b6df6 0%, #1a56db 100%);
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    box-shadow: 0 8px 18px -10px rgba(26, 86, 219, 0.9);
+  }
+
+  /* Barre de progression des navigations SPA (pilotee par hx-indicator) */
+  .route-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    z-index: 60;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms ease;
+  }
+  .route-progress::after {
+    content: "";
+    display: block;
+    height: 100%;
+    width: 100%;
+    transform: scaleX(0);
+    transform-origin: left center;
+    background: linear-gradient(90deg, var(--color-medical-600) 0%, var(--color-medical-400) 100%);
+  }
+  .route-progress.htmx-request {
+    opacity: 1;
+  }
+  .route-progress.htmx-request::after {
+    animation: dn-route 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  @keyframes dn-route {
+    0% { transform: scaleX(0); }
+    55% { transform: scaleX(0.7); }
+    100% { transform: scaleX(0.95); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .route-progress::after,
+    .route-progress.htmx-request::after {
+      animation: none;
+      transform: scaleX(1);
+    }
+  }
+
+  /* ---------- Panneau du menu burger ---------- */
+  .menu-label {
+    padding: 0 0.75rem;
+    margin: 1rem 0 0.4rem;
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-slate-400);
+  }
+
+  .menu-row {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 0.75rem;
+    border-radius: 0.85rem;
+    padding: 0.65rem 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-slate-700);
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+  .menu-row:hover {
+    background-color: var(--color-medical-50);
+    color: var(--color-medical-700);
+  }
+  .menu-row svg {
+    stroke-width: 2;
+    flex-shrink: 0;
+  }
+  .menu-row-danger {
+    color: #b91c1c;
+  }
+  .menu-row-danger:hover {
+    background-color: #fee2e2;
+    color: #b91c1c;
+  }
+
+  /* Selecteur segmente (theme, langue) */
+  .segmented {
+    display: flex;
+    gap: 0.25rem;
+    border-radius: 0.9rem;
+    background-color: var(--color-slate-100);
+    padding: 0.22rem;
+  }
+  .segmented-option {
+    display: inline-flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    border-radius: 0.7rem;
+    padding: 0.45rem 0.4rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--color-slate-600);
+    transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+  }
+  .segmented-option svg {
+    stroke-width: 2;
+  }
+  .segmented-option:hover {
+    color: var(--color-slate-900);
+  }
+  .segmented-option-active {
+    background-color: #fff;
+    color: var(--color-medical-700);
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.1), 0 4px 10px -6px rgba(16, 24, 40, 0.25);
+  }
+  .segmented-option-active:hover {
+    color: var(--color-medical-700);
+  }
+
+  /* Champ de recherche compact de la barre de navigation */
+  .nav-search {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    border: 1px solid var(--color-slate-300);
+    background-color: #f8fafc;
+    padding: 0 0.35rem 0 0.9rem;
+    transition: border-color 150ms, background-color 150ms;
+  }
+  .nav-search:focus-within {
+    border-color: var(--color-medical-300);
+    background-color: #fff;
+  }
+  .nav-search input {
+    width: 100%;
+    border: 0 !important;
+    background: transparent;
+    padding: 0.5rem 0 !important;
+    font-size: 0.8125rem;
+    box-shadow: none !important;
+  }
+  .nav-search input:focus {
+    box-shadow: none !important;
+    outline: none;
+  }
+  .nav-search button {
+    display: inline-flex;
+    height: 1.9rem;
+    width: 1.9rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background-color: var(--color-medical-600);
+    color: #fff;
+    transition: background-color 150ms;
+  }
+  .nav-search button:hover {
+    background-color: var(--color-medical-700);
+  }
+
+  /* Titre de section + lien « Voir tout » */
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .section-head h2 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--color-slate-900);
+  }
+  .section-head a {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-medical-600);
+  }
+  .section-head a:hover {
+    color: var(--color-medical-700);
   }
 
   /* Apparition progressive discrète au scroll (voir static/js/reveal.js).
@@ -240,5 +1123,14 @@
   @keyframes dn-float {
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-10px); }
+  }
+
+  /* Masque la barre de défilement des rails horizontaux (médecins populaires) */
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 }

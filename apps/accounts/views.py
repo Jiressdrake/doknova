@@ -1,11 +1,18 @@
 from datetime import timedelta
 
+from django.conf import settings
+from django.contrib.auth import views as auth_views
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.utils import translation
+from django.views.decorators.http import require_POST
+from django.views.generic import TemplateView
 from django.contrib import messages
 from django.contrib.auth import login as auth_login
 from django.contrib.auth.views import LoginView as BaseLoginView
 from django.db import transaction
 from django.http import Http404
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
 from django.utils import timezone
 from django.views.generic import FormView, UpdateView
@@ -185,3 +192,75 @@ class ProfileEditView(UpdateView):
     def form_valid(self, form):
         messages.success(self.request, "Votre profil a été mis à jour.")
         return super().form_valid(form)
+
+
+class PasswordChangeView(LoginRequiredMixin, auth_views.PasswordChangeView):
+    """Changement de mot de passe pour un utilisateur deja connecte.
+
+    Complete le parcours existant de reinitialisation par email, qui ne
+    couvrait que le cas du mot de passe oublie.
+    """
+
+    template_name = "pages/accounts/password_change.html"
+    success_url = reverse_lazy("accounts:profile_edit")
+
+    def form_valid(self, form):
+        messages.success(self.request, "Votre mot de passe a été mis à jour.")
+        return super().form_valid(form)
+
+
+class AccountVerificationView(LoginRequiredMixin, TemplateView):
+    """Etat de certification du compte : email, telephone, et pour les
+    praticiens, la validation du numero d'ordre."""
+
+    template_name = "pages/accounts/verification.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        user = self.request.user
+        context["professional_profile"] = (
+            user.professional_profile if user.is_professional and hasattr(user, "professional_profile") else None
+        )
+        return context
+
+
+@require_POST
+@login_required
+def resend_verification_email(request):
+    """Renvoie l'email de verification a l'utilisateur courant."""
+    if request.user.is_email_verified:
+        messages.info(request, "Votre adresse email est déjà vérifiée.")
+    else:
+        _send_verification_email(request.user)
+        messages.success(
+            request,
+            f"Un nouveau lien de vérification a été envoyé à {request.user.email}.",
+        )
+    return redirect("accounts:verification")
+
+
+@require_POST
+def set_language_preference(request):
+    """Enregistre la langue choisie.
+
+    Le cookie suffit pour un visiteur anonyme ; pour un compte connecte on
+    memorise aussi la preference afin de la retrouver sur un autre appareil.
+    """
+    language = request.POST.get("language", "")
+    valid = dict(settings.LANGUAGES)
+    if language not in valid:
+        return redirect(request.META.get("HTTP_REFERER") or "core:home")
+
+    if request.user.is_authenticated:
+        request.user.preferred_language = language
+        request.user.save(update_fields=["preferred_language"])
+    translation.activate(language)
+
+    response = redirect(request.META.get("HTTP_REFERER") or "core:home")
+    response.set_cookie(
+        settings.LANGUAGE_COOKIE_NAME,
+        language,
+        max_age=60 * 60 * 24 * 365,
+        samesite="Lax",
+    )
+    return response

@@ -2,17 +2,17 @@
 {% block topbar_title %}Prendre rendez-vous{% endblock %}
 {% block content %}
 <div class="mx-auto max-w-4xl">
-    <h1 class="text-2xl font-bold text-slate-900">Prendre rendez-vous</h1>
+    <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Prendre rendez-vous</h1>
 
     <ol class="mt-6 flex items-center gap-4 text-sm">
         <li class="flex items-center gap-2 {% if step == 'specialty' %}font-semibold text-medical-700{% else %}text-slate-400{% endif %}">
-            <span class="flex h-6 w-6 items-center justify-center rounded-full bg-current/10">1</span> Praticien
+            <span class="flex h-6 w-6 items-center justify-center rounded-full bg-current/10 text-xs font-bold">1</span> Praticien
         </li>
         <li class="flex items-center gap-2 {% if step == 'calendar' or step == 'slots' %}font-semibold text-medical-700{% else %}text-slate-400{% endif %}">
-            <span class="flex h-6 w-6 items-center justify-center rounded-full bg-current/10">2</span> Créneau
+            <span class="flex h-6 w-6 items-center justify-center rounded-full bg-current/10 text-xs font-bold">2</span> Créneau
         </li>
         <li class="flex items-center gap-2 {% if step == 'confirm' %}font-semibold text-medical-700{% else %}text-slate-400{% endif %}">
-            <span class="flex h-6 w-6 items-center justify-center rounded-full bg-current/10">3</span> Confirmation
+            <span class="flex h-6 w-6 items-center justify-center rounded-full bg-current/10 text-xs font-bold">3</span> Confirmation
         </li>
     </ol>
 

@@ -1,10 +1,7 @@
-document.addEventListener("DOMContentLoaded", () => {
+function initReveal() {
     const targets = document.querySelectorAll("[data-reveal]");
     if (!targets.length || !("IntersectionObserver" in window)) return;
 
-    // N'active l'état "caché avant apparition" (voir input.css) qu'une fois
-    // sûr de pouvoir observer les éléments — sinon le contenu reste visible
-    // par défaut (dégradation silencieuse si le script échoue à charger).
     document.documentElement.classList.add("js-reveal-ready");
 
     const observer = new IntersectionObserver(
@@ -21,4 +18,7 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
     targets.forEach((el) => observer.observe(el));
-});
+}
+
+document.addEventListener("DOMContentLoaded", initReveal);
+document.addEventListener("htmx:afterSwap", initReveal);

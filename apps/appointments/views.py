@@ -39,16 +39,23 @@ class AppointmentListView(RoleRequiredMixin, ListView):
         user = self.request.user
         queryset = Appointment.objects.select_related(
             "patient__user", "professional__user", "clinic"
-        ).order_by("-start_at")
+        ).prefetch_related("professional__specialties")
         if user.role == User.Role.PATIENT:
-            return queryset.filter(patient=user.patient_profile)
-        if user.role == User.Role.PROFESSIONAL:
-            return queryset.filter(professional=user.professional_profile)
-        return queryset
+            queryset = queryset.filter(patient=user.patient_profile)
+        elif user.role == User.Role.PROFESSIONAL:
+            queryset = queryset.filter(professional=user.professional_profile)
+
+        if self.get_tab() == "past":
+            return queryset.filter(start_at__lt=timezone.now()).order_by("-start_at")
+        return queryset.filter(start_at__gte=timezone.now()).order_by("start_at")
+
+    def get_tab(self):
+        return "past" if self.request.GET.get("tab") == "past" else "upcoming"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["base_layout"] = BASE_LAYOUT_BY_ROLE[self.request.user.role]
+        context["tab"] = self.get_tab()
         return context
 
 
@@ -115,7 +122,9 @@ class BookingWizardView(RoleRequiredMixin, View):
         return self._submit(request)
 
     def _render(self, request, partial_template, full_template, context):
-        if request.htmx:
+        # Une navigation SPA (hx-boost) attend la page complete ; seuls les
+        # echanges internes au tunnel recoivent le fragment d'etape.
+        if request.htmx and not request.htmx.boosted:
             return render(request, partial_template, context)
         return render(request, full_template, context)
 
@@ -160,6 +169,7 @@ class BookingWizardView(RoleRequiredMixin, View):
             "professional": professional,
             "year": year,
             "month": month,
+            "month_label": date(year, month, 1),
             "month_days": calendar.Calendar(firstweekday=0).itermonthdates(year, month),
             "available_dates": available_dates,
             "today": today,
@@ -268,7 +278,7 @@ class BookingWizardView(RoleRequiredMixin, View):
             )
 
         redirect_url = reverse("appointments:appointment_detail", args=[appointment.pk])
-        if request.htmx:
+        if request.htmx and not request.htmx.boosted:
             response = render(
                 request, "pages/patient/partials/_booking_confirmation.html", {"appointment": appointment}
             )

@@ -11,13 +11,23 @@ from apps.core.validators import validate_document_extension, validate_document_
 class Specialty(models.Model):
     name = models.CharField("Nom", max_length=150, unique=True)
     slug = models.SlugField("Slug", max_length=170, unique=True, blank=True)
-    icon = models.CharField("Icône", max_length=64, blank=True, help_text="Nom de l'icône Heroicons")
+    icon = models.CharField(
+        "Icône",
+        max_length=64,
+        blank=True,
+        help_text="Nom d'icône géré par templates/components/icon.html (ex. : heart-pulse).",
+    )
     description = models.TextField("Description", blank=True)
+    sort_order = models.PositiveSmallIntegerField(
+        "Ordre d'affichage",
+        default=100,
+        help_text="Ordre des cartes sur la page d'accueil (le plus petit en premier).",
+    )
 
     class Meta:
         verbose_name = "Spécialité"
         verbose_name_plural = "Spécialités"
-        ordering = ["name"]
+        ordering = ["sort_order", "name"]
 
     def __str__(self):
         return self.name

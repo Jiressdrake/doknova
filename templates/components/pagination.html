@@ -1,13 +1,14 @@
 {% comment %} Usage : {% include "components/pagination.html" with page_obj=page_obj %} {% endcomment %}
+{% load query_extras %}
 {% if page_obj.has_other_pages %}
-<nav class="mt-6 flex items-center justify-between border-t border-slate-100 pt-4">
+<nav class="mt-6 flex items-center justify-between border-t border-hairline pt-4">
     <div class="text-sm text-slate-500">Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}</div>
     <div class="flex gap-2">
         {% if page_obj.has_previous %}
-            <a href="?page={{ page_obj.previous_page_number }}" class="btn-outline px-4 py-2">Précédent</a>
+            <a href="?{% query_replace page=page_obj.previous_page_number %}" class="btn-outline px-4 py-2">Précédent</a>
         {% endif %}
         {% if page_obj.has_next %}
-            <a href="?page={{ page_obj.next_page_number }}" class="btn-outline px-4 py-2">Suivant</a>
+            <a href="?{% query_replace page=page_obj.next_page_number %}" class="btn-outline px-4 py-2">Suivant</a>
         {% endif %}
     </div>
 </nav>

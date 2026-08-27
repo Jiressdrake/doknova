@@ -1,13 +1,14 @@
-<header class="sticky top-0 z-30 flex items-center justify-between border-b border-slate-100 bg-white/95 px-6 py-4 backdrop-blur lg:px-8">
-    <button type="button" class="text-slate-500 lg:hidden" @click="sidebarOpen = !sidebarOpen" aria-label="Menu">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5M3.75 17.25h16.5" />
-        </svg>
-    </button>
+<header class="app-topbar">
+    <div class="topbar-left">
+        <button type="button" class="menu-button lg:hidden" @click="sidebarOpen = !sidebarOpen" aria-label="Menu">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5M3.75 17.25h16.5" />
+            </svg>
+        </button>
+        <div class="page-title">{% block topbar_title %}DokNova{% endblock %}</div>
+    </div>
 
-    <div class="hidden text-sm font-medium text-slate-500 lg:block">{% block topbar_title %}{% endblock %}</div>
-
-    <div class="flex items-center gap-4">
+    <div class="topbar-actions">
         <div
             class="relative"
             x-data="{ open: false }"
@@ -15,10 +16,11 @@
             hx-trigger="load, every 30s"
             hx-target="#notification-dropdown-content"
         >
-            <button type="button" class="relative text-slate-500 hover:text-medical-700" @click="open = !open" aria-label="Notifications">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.85 23.85 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
-                </svg>
+            <button type="button" class="topbar-pill" @click="open = !open" aria-label="Notifications">
+                {% include "components/icon.html" with name="bell" class="h-[18px] w-[18px]" %}
+                {% if unread_notifications_count %}
+                <span class="pill-dot">{{ unread_notifications_count }}</span>
+                {% endif %}
             </button>
             <div
                 x-show="open"
@@ -32,10 +34,8 @@
         </div>
 
         <div class="relative" x-data="{ open: false }">
-            <button type="button" class="flex items-center gap-2" @click="open = !open">
-                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-medical-100 text-sm font-semibold text-medical-700">
-                    {{ request.user.first_name|first|default:request.user.email|first|upper }}
-                </span>
+            <button type="button" class="user-button" @click="open = !open" aria-label="Mon profil">
+                {{ request.user.first_name|first|default:request.user.email|first|upper }}
             </button>
             <div
                 x-show="open"

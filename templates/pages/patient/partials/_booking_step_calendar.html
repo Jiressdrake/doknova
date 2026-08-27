@@ -22,7 +22,7 @@
             hx-get="{% url 'appointments:booking_wizard' %}?step=calendar&professional={{ professional.pk }}&month={{ prev_month }}"
             hx-target="#booking-wizard"
         >&larr;</button>
-        <p class="text-sm font-semibold text-slate-900">{{ year }}-{{ month }}</p>
+        <p class="text-sm font-bold text-slate-900">{{ month_label|date:"F Y"|capfirst }}</p>
         <button
             type="button"
             class="btn-ghost"
@@ -40,7 +40,7 @@
             {% if day in available_dates and day >= today %}
             <button
                 type="button"
-                class="rounded-lg bg-medical-50 py-2 text-sm font-medium text-medical-700 hover:bg-medical-100"
+                class="rounded-xl bg-medical-50 py-2.5 text-sm font-bold text-medical-700 transition hover:bg-medical-600 hover:text-white"
                 hx-get="{% url 'appointments:booking_wizard' %}?step=slots&professional={{ professional.pk }}&date={{ day|date:'Y-m-d' }}"
                 hx-target="#booking-wizard"
                 hx-push-url="true"
@@ -48,7 +48,7 @@
                 {{ day.day }}
             </button>
             {% else %}
-            <span class="rounded-lg py-2 text-sm text-slate-300">{{ day.day }}</span>
+            <span class="py-2.5 text-sm text-slate-300">{{ day.day }}</span>
             {% endif %}
         {% else %}
             <span></span>

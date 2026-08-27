@@ -1,16 +1,13 @@
 {% extends "base.html" %}
 {% block body %}
-<div x-data="{ sidebarOpen: false }" class="flex h-full min-h-screen bg-slate-50">
-    <aside class="hidden w-72 shrink-0 border-r border-slate-100 bg-white lg:block">
+<div x-data="{ sidebarOpen: false }" :class="sidebarOpen ? 'app-shell sidebar-open' : 'app-shell'" class="app-shell">
+    <div class="app-mobile-backdrop" @click="sidebarOpen = false"></div>
+    <aside class="app-sidebar">
         {% include "components/sidebar_clinic.html" %}
     </aside>
-    <div x-show="sidebarOpen" x-cloak class="fixed inset-0 z-40 lg:hidden">
-        <div class="absolute inset-0 bg-slate-900/40" @click="sidebarOpen = false"></div>
-        <aside class="relative h-full w-72 bg-white">{% include "components/sidebar_clinic.html" %}</aside>
-    </div>
-    <div class="flex min-h-screen flex-1 flex-col">
+    <div class="app-main">
         {% include "components/app_topbar.html" %}
-        <main class="flex-1 px-6 py-8 lg:px-8">
+        <main id="page-content" class="app-content">
             {% block content %}{% endblock %}
         </main>
     </div>

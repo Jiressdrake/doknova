@@ -1,44 +1,81 @@
 {% load static %}
-<footer class="border-t border-slate-100 bg-white">
-    <div class="mx-auto max-w-7xl px-6 py-16 lg:px-8">
+<footer class="border-t border-hairline bg-white pb-24 lg:pb-0">
+    <div class="mx-auto max-w-7xl px-6 py-14 lg:px-8 lg:py-16">
         <div class="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-5">
+
+            {# --- Marque --- #}
             <div class="lg:col-span-2">
                 <a href="{% url 'core:home' %}" class="flex items-center gap-2.5">
-                    <img src="{% static 'img/logo-mark.svg' %}" alt="DokNova" class="h-9 w-9">
-                    <span class="text-xl font-bold tracking-tight text-medical-900">DokNova</span>
+                    <img src="{% static 'img/logo-mark.svg' %}" alt="" class="h-9 w-9">
+                    <span class="text-xl font-bold tracking-tight text-medical-900">{{ SITE_NAME }}</span>
                 </a>
-                <p class="mt-1 text-xs font-semibold uppercase tracking-wide text-trust-600">Plateforme de santé numérique</p>
+                <p class="mt-1 text-xs font-semibold uppercase tracking-wide text-care-600">Plateforme de santé numérique</p>
                 <p class="mt-4 max-w-xs text-sm leading-6 text-slate-500">
-                    La santé, simplifiée. DokNova connecte patients et professionnels de santé pour des soins plus accessibles, plus rapides et plus humains.
+                    Choisissez votre spécialiste, réservez en ligne 24h/24 et retrouvez vos
+                    comptes rendus dans un dossier médical sécurisé.
                 </p>
             </div>
+
+            {# --- Patients --- #}
             <div>
                 <h3 class="text-sm font-semibold text-slate-900">Patients</h3>
                 <ul class="mt-4 space-y-2.5 text-sm text-slate-500">
-                    <li><a href="{% url 'core:search' %}" class="transition-colors hover:text-medical-700">Trouver un professionnel</a></li>
-                    <li><a href="{% url 'appointments:booking_wizard' %}" class="transition-colors hover:text-medical-700">Prendre rendez-vous</a></li>
-                    <li><a href="{% url 'core:home' %}#comment-ca-marche" class="transition-colors hover:text-medical-700">Téléconsultation</a></li>
+                    <li><a href="{% url 'core:home' %}#specialites" class="transition-colors hover:text-medical-700">Spécialités</a></li>
+                    <li><a href="{% url 'core:search' %}" class="transition-colors hover:text-medical-700">Trouver un praticien</a></li>
+                    <li><a href="{% url 'core:search' %}?teleconsultation=1" class="transition-colors hover:text-medical-700">Téléconsultation</a></li>
+                    <li><a href="{% url 'core:faq' %}" class="transition-colors hover:text-medical-700">Questions fréquentes</a></li>
                 </ul>
             </div>
+
+            {# --- Professionnels --- #}
             <div>
                 <h3 class="text-sm font-semibold text-slate-900">Professionnels</h3>
                 <ul class="mt-4 space-y-2.5 text-sm text-slate-500">
-                    <li><a href="{% url 'accounts:register_professional' %}" class="transition-colors hover:text-medical-700">Rejoindre DokNova</a></li>
-                    <li><a href="{% url 'subscriptions:pricing' %}" class="transition-colors hover:text-medical-700">Solutions pour cabinets</a></li>
+                    <li><a href="{% url 'accounts:register_professional' %}" class="transition-colors hover:text-medical-700">Rejoindre {{ SITE_NAME }}</a></li>
                     <li><a href="{% url 'accounts:register_clinic' %}" class="transition-colors hover:text-medical-700">Solutions pour cliniques</a></li>
+                    <li><a href="{% url 'subscriptions:pricing' %}" class="transition-colors hover:text-medical-700">Tarifs</a></li>
+                    <li><a href="{% url 'core:about' %}" class="transition-colors hover:text-medical-700">À propos</a></li>
                 </ul>
             </div>
+
+            {# --- Contact --- #}
             <div>
-                <h3 class="text-sm font-semibold text-slate-900">DokNova</h3>
-                <ul class="mt-4 space-y-2.5 text-sm text-slate-500">
-                    <li><a href="{% url 'core:about' %}" class="transition-colors hover:text-medical-700">À propos</a></li>
-                    <li><a href="{% url 'core:contact' %}" class="transition-colors hover:text-medical-700">Contact</a></li>
-                    <li><a href="{% url 'core:faq' %}" class="transition-colors hover:text-medical-700">FAQ</a></li>
+                <h3 class="text-sm font-semibold text-slate-900">Nous contacter</h3>
+                <ul class="mt-4 space-y-3 text-sm text-slate-500">
+                    {% if CONTACT_EMAIL %}
+                    <li class="flex items-start gap-2.5">
+                        <span class="mt-0.5 shrink-0 text-medical-600">{% include "components/icon.html" with name="send" class="h-4 w-4" %}</span>
+                        <a href="mailto:{{ CONTACT_EMAIL }}" class="break-all transition-colors hover:text-medical-700">{{ CONTACT_EMAIL }}</a>
+                    </li>
+                    {% endif %}
+                    {% if CONTACT_PHONE %}
+                    <li class="flex items-start gap-2.5">
+                        <span class="mt-0.5 shrink-0 text-medical-600">{% include "components/icon.html" with name="phone" class="h-4 w-4" %}</span>
+                        <a href="tel:{{ CONTACT_PHONE|cut:' ' }}" class="transition-colors hover:text-medical-700">{{ CONTACT_PHONE }}</a>
+                    </li>
+                    {% endif %}
+                    {% if CONTACT_ADDRESS %}
+                    <li class="flex items-start gap-2.5">
+                        <span class="mt-0.5 shrink-0 text-medical-600">{% include "components/icon.html" with name="map-pin" class="h-4 w-4" %}</span>
+                        <span>{{ CONTACT_ADDRESS }}</span>
+                    </li>
+                    {% endif %}
+                    <li class="flex items-start gap-2.5">
+                        <span class="mt-0.5 shrink-0 text-medical-600">{% include "components/icon.html" with name="chat" class="h-4 w-4" %}</span>
+                        <a href="{% url 'core:contact' %}" class="transition-colors hover:text-medical-700">Formulaire de contact</a>
+                    </li>
                 </ul>
+
+                <p class="mt-5 flex items-start gap-2 rounded-xl bg-care-50 px-3 py-2.5 text-xs leading-5 text-care-800">
+                    <span class="mt-0.5 shrink-0">{% include "components/icon.html" with name="alert-circle" class="h-4 w-4" %}</span>
+                    En cas d'urgence vitale, contactez les services d'urgence — {{ SITE_NAME }} ne traite pas les urgences.
+                </p>
             </div>
         </div>
-        <div class="mt-14 flex flex-col gap-4 border-t border-slate-100 pt-8 sm:flex-row sm:items-center sm:justify-between">
-            <p class="text-xs text-slate-400">&copy; {% now "Y" %} DokNova. Tous droits réservés.</p>
+
+        {# --- Mentions légales --- #}
+        <div class="mt-12 flex flex-col gap-4 border-t border-hairline pt-8 sm:flex-row sm:items-center sm:justify-between">
+            <p class="text-xs text-slate-400">&copy; {% now "Y" %} {{ SITE_NAME }}. Tous droits réservés.</p>
             <ul class="flex flex-wrap gap-x-6 gap-y-2 text-xs text-slate-400">
                 <li><a href="{% url 'core:legal_notice' %}" class="transition-colors hover:text-medical-700">Mentions légales</a></li>
                 <li><a href="{% url 'core:privacy_policy' %}" class="transition-colors hover:text-medical-700">Politique de confidentialité</a></li>

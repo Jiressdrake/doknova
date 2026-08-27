@@ -1,0 +1,301 @@
+/* ==========================================================================
+   DokNova — App shell (sidebar + topbar + contenu)
+   Aligné sur la maquette produit (static/img/ff.jpeg) : chrome clair,
+   surfaces blanches, accents bleu roi et orange.
+   ========================================================================== */
+
+:root {
+  --app-bg: #f4f6fb;
+  --app-panel: #ffffff;
+  --app-panel-strong: #ffffff;
+  --app-sidebar: #ffffff;
+  --app-border: #eef1f7;
+  --app-primary: #1a56db;
+  --app-primary-strong: #1543b4;
+  --app-primary-soft: #eff4ff;
+  --app-accent: #f97316;
+  --app-text: #0f172a;
+  --app-muted: #64748b;
+  --app-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px -12px rgba(16, 24, 40, 0.14);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--app-bg);
+}
+
+/* Le fond est posé ici (et pas seulement sur <body>) : la classe utilitaire
+   bg-* de <body> l'emporterait en spécificité sur un sélecteur d'élément. */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+  background: var(--app-bg);
+}
+
+/* ---------------------------------------------------------------- Sidebar */
+
+.app-sidebar {
+  position: relative;
+  width: 272px;
+  flex-shrink: 0;
+  background: var(--app-sidebar);
+  border-right: 1px solid var(--app-border);
+}
+
+.app-sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 1.1rem 0.75rem 1.5rem;
+}
+
+.app-sidebar .brand {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 0.25rem 0 1.35rem;
+  padding: 0.5rem 0.55rem;
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--app-text);
+}
+
+.app-sidebar .brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 0.85rem;
+  background: linear-gradient(135deg, #3b6df6 0%, #1a56db 100%);
+  color: white;
+  box-shadow: 0 10px 20px -10px rgba(26, 86, 219, 0.8);
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.app-sidebar nav a,
+.app-sidebar nav button {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.7rem 0.8rem;
+  border-radius: 0.85rem;
+  color: var(--app-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.app-sidebar nav a:hover,
+.app-sidebar nav button:hover {
+  background: #f6f8fc;
+  color: var(--app-text);
+}
+
+.app-sidebar nav a.bg-medical-50,
+.app-sidebar nav a[class*="bg-medical"],
+.app-sidebar nav a[aria-current="page"],
+.app-sidebar nav a.active {
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
+}
+
+.app-sidebar nav a.active svg,
+.app-sidebar nav a[aria-current="page"] svg {
+  color: var(--app-primary);
+}
+
+.app-sidebar nav .section-label {
+  margin: 1.15rem 0 0.35rem;
+  padding: 0 0.8rem;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+/* ------------------------------------------------------------------- Main */
+
+.app-main {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  background: transparent;
+}
+
+/* ----------------------------------------------------------------- Topbar */
+
+.app-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1.5rem;
+  background: #ffffff;
+  color: var(--app-text);
+  border-bottom: 1px solid var(--app-border);
+}
+
+.app-topbar .topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.app-topbar .menu-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.8rem;
+  border: 1px solid var(--app-border);
+  background: #fff;
+  color: var(--app-text);
+}
+
+.app-topbar .menu-button:hover {
+  background: #f6f8fc;
+}
+
+.app-topbar .page-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--app-text);
+}
+
+.app-topbar .topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.app-topbar .topbar-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 9999px;
+  background: #f4f6fb;
+  border: 1px solid var(--app-border);
+  color: var(--app-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.app-topbar .topbar-pill:hover {
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
+}
+
+/* Pastille de comptage sur la cloche (comme la maquette) */
+.app-topbar .topbar-pill .pill-dot {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  min-width: 1.1rem;
+  height: 1.1rem;
+  padding: 0 0.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: var(--app-accent);
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  border: 2px solid #fff;
+}
+
+.app-topbar .user-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  border: 0;
+  background: linear-gradient(135deg, #3b6df6 0%, #1a56db 100%);
+  color: white;
+  font-size: 0.82rem;
+  font-weight: 700;
+  box-shadow: 0 8px 18px -10px rgba(26, 86, 219, 0.9);
+}
+
+/* ---------------------------------------------------------------- Contenu */
+
+.app-content {
+  flex: 1;
+  padding: 1.5rem;
+}
+
+.app-content > * {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.app-content > * + * {
+  margin-top: 1.25rem;
+}
+
+/* ------------------------------------------------------------- Responsive */
+
+@media (max-width: 1023px) {
+  .app-shell {
+    display: block;
+    min-height: 100vh;
+  }
+
+  .app-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: min(82vw, 280px);
+    z-index: 50;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    background: #ffffff;
+    box-shadow: 18px 0 36px rgba(15, 23, 42, 0.14);
+  }
+
+  .app-shell.sidebar-open .app-sidebar {
+    transform: translateX(0);
+  }
+
+  .app-mobile-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    background: rgba(15, 23, 42, 0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .app-shell.sidebar-open .app-mobile-backdrop {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .app-topbar {
+    padding: 0.8rem 1rem;
+  }
+
+  .app-content {
+    padding: 1rem 1rem 6rem;
+  }
+}

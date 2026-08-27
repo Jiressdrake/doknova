@@ -67,6 +67,7 @@ MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -138,6 +139,11 @@ SESSION_ENGINE = "django.contrib.sessions.backends.cached_db"
 # Internationalisation
 # ---------------------------------------------------------------------------
 LANGUAGE_CODE = "fr-fr"
+LANGUAGES = [
+    ("fr", "Français"),
+    ("en", "English"),
+]
+LOCALE_PATHS = [BASE_DIR / "locale"]
 TIME_ZONE = env("DJANGO_TIME_ZONE", default="Africa/Douala")
 USE_I18N = True
 USE_TZ = True
@@ -219,6 +225,12 @@ TWILIO_FROM_NUMBER = env("TWILIO_FROM_NUMBER", default="")
 
 SITE_URL = env("SITE_URL", default="http://localhost:8000")
 SITE_NAME = "DokNova"
+
+# Coordonnees affichees dans le pied de page. Renseigner dans .env :
+# les blocs telephone/adresse ne s'affichent que s'ils sont definis.
+CONTACT_EMAIL = env("CONTACT_EMAIL", default="contact@doknova.cm")
+CONTACT_PHONE = env("CONTACT_PHONE", default="")
+CONTACT_ADDRESS = env("CONTACT_ADDRESS", default="")
 
 # ---------------------------------------------------------------------------
 # Règles métier (paramétrables sans redéploiement de code)

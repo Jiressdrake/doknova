@@ -1,41 +1,44 @@
-<nav class="flex h-full flex-col gap-1 px-4 py-6">
-    <a href="{% url 'core:home' %}" class="mb-6 px-2 text-xl font-bold text-medical-700">DokNova</a>
-    <p class="mb-1 px-3 text-xs font-semibold uppercase tracking-wide text-slate-400">Administration</p>
+<nav>
+    <a href="{% url 'core:home' %}" class="brand">
+        <span class="brand-mark">D</span>
+        DokNova
+    </a>
+    <p class="section-label">Administration</p>
 
-    <a href="{% url 'dashboard:admin_overview' %}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium {% if request.resolver_match.url_name == 'admin_overview' %}bg-medical-50 text-medical-700{% else %}text-slate-600 hover:bg-slate-50{% endif %}">
+    <a href="{% url 'dashboard:admin_overview' %}" class="{% if request.resolver_match.url_name == 'admin_overview' %}active{% endif %}">
         Vue d'ensemble
     </a>
-    <a href="{% url 'dashboard:admin_user_list' %}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium {% if 'admin_user' in request.resolver_match.url_name %}bg-medical-50 text-medical-700{% else %}text-slate-600 hover:bg-slate-50{% endif %}">
+    <a href="{% url 'dashboard:admin_user_list' %}" class="{% if 'admin_user' in request.resolver_match.url_name %}active{% endif %}">
         Utilisateurs
     </a>
-    <a href="{% url 'dashboard:admin_professional_list' %}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium {% if 'admin_professional' in request.resolver_match.url_name %}bg-medical-50 text-medical-700{% else %}text-slate-600 hover:bg-slate-50{% endif %}">
+    <a href="{% url 'dashboard:admin_professional_list' %}" class="{% if 'admin_professional' in request.resolver_match.url_name %}active{% endif %}">
         Professionnels
     </a>
-    <a href="{% url 'dashboard:admin_appointment_calendar' %}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium {% if 'admin_appointment' in request.resolver_match.url_name %}bg-medical-50 text-medical-700{% else %}text-slate-600 hover:bg-slate-50{% endif %}">
+    <a href="{% url 'dashboard:admin_appointment_calendar' %}" class="{% if 'admin_appointment' in request.resolver_match.url_name %}active{% endif %}">
         Rendez-vous
     </a>
-    <a href="{% url 'dashboard:admin_clinic_list' %}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium {% if 'admin_clinic' in request.resolver_match.url_name %}bg-medical-50 text-medical-700{% else %}text-slate-600 hover:bg-slate-50{% endif %}">
+    <a href="{% url 'dashboard:admin_clinic_list' %}" class="{% if 'admin_clinic' in request.resolver_match.url_name %}active{% endif %}">
         Établissements
     </a>
-    <a href="{% url 'dashboard:admin_notification_list' %}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium {% if 'admin_notification' in request.resolver_match.url_name %}bg-medical-50 text-medical-700{% else %}text-slate-600 hover:bg-slate-50{% endif %}">
+    <a href="{% url 'dashboard:admin_notification_list' %}" class="{% if 'admin_notification' in request.resolver_match.url_name %}active{% endif %}">
         Notifications
     </a>
-    <a href="{% url 'dashboard:admin_audit_log' %}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium {% if request.resolver_match.url_name == 'admin_audit_log' %}bg-medical-50 text-medical-700{% else %}text-slate-600 hover:bg-slate-50{% endif %}">
+    <a href="{% url 'dashboard:admin_audit_log' %}" class="{% if request.resolver_match.url_name == 'admin_audit_log' %}active{% endif %}">
         Journal d'audit
     </a>
-    <a href="{% url 'dashboard:admin_system_info' %}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium {% if request.resolver_match.url_name == 'admin_system_info' %}bg-medical-50 text-medical-700{% else %}text-slate-600 hover:bg-slate-50{% endif %}">
+    <a href="{% url 'dashboard:admin_system_info' %}" class="{% if request.resolver_match.url_name == 'admin_system_info' %}active{% endif %}">
         Système
     </a>
 
-    <a href="{% url 'dashboard:admin_subscription_overview' %}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium {% if 'admin_subscription' in request.resolver_match.url_name and 'plan' not in request.resolver_match.url_name %}bg-medical-50 text-medical-700{% else %}text-slate-600 hover:bg-slate-50{% endif %}">
+    <a href="{% url 'dashboard:admin_subscription_overview' %}" class="{% if 'admin_subscription' in request.resolver_match.url_name and 'plan' not in request.resolver_match.url_name %}active{% endif %}">
         Abonnements
     </a>
-    <a href="{% url 'dashboard:admin_subscription_plan_list' %}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium {% if 'admin_subscription_plan' in request.resolver_match.url_name %}bg-medical-50 text-medical-700{% else %}text-slate-600 hover:bg-slate-50{% endif %}">
+    <a href="{% url 'dashboard:admin_subscription_plan_list' %}" class="{% if 'admin_subscription_plan' in request.resolver_match.url_name %}active{% endif %}">
         Offres &amp; tarifs
     </a>
 
-    <p class="mb-1 mt-6 px-3 text-xs font-semibold uppercase tracking-wide text-slate-400">Django admin</p>
-    <a href="/admin/" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50">
+    <p class="section-label">Django admin</p>
+    <a href="/admin/">
         Permissions &amp; groupes
     </a>
 </nav>
