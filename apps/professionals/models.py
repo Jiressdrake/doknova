@@ -8,8 +8,59 @@ from apps.core.utils import normalize_text
 from apps.core.validators import validate_document_extension, validate_document_size
 
 
+class SpecialtyCategory(models.Model):
+    """Regroupement de premier niveau affiche sur l'accueil (medecin generaliste
+    vs medecin specialiste). Une categorie qui ne contient qu'une seule
+    specialite renvoie directement vers la recherche, sans etape de choix."""
+
+    name = models.CharField("Nom", max_length=120, unique=True)
+    slug = models.SlugField("Slug", max_length=140, unique=True, blank=True)
+    icon = models.CharField(
+        "Icône",
+        max_length=64,
+        blank=True,
+        help_text="Nom d'icône géré par templates/components/icon.html (ex. : stethoscope).",
+    )
+    description = models.TextField("Description", blank=True)
+    sort_order = models.PositiveSmallIntegerField(
+        "Ordre d'affichage",
+        default=100,
+        help_text="Ordre des cartes sur la page d'accueil (le plus petit en premier).",
+    )
+
+    class Meta:
+        verbose_name = "Catégorie de spécialité"
+        verbose_name_plural = "Catégories de spécialité"
+        ordering = ["sort_order", "name"]
+
+    def __str__(self):
+        return self.name
+
+    @property
+    def single_specialty(self):
+        """La seule specialite de la categorie, ou None s'il y en a plusieurs.
+        Permet a une categorie mono-specialite (medecin generaliste) de pointer
+        directement vers la recherche, sans etape de choix intermediaire.
+        S'appuie sur le prefetch de la vue : aucune requete supplementaire."""
+        specialties = list(self.specialties.all())
+        return specialties[0] if len(specialties) == 1 else None
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.name)
+        super().save(*args, **kwargs)
+
+
 class Specialty(models.Model):
     name = models.CharField("Nom", max_length=150, unique=True)
+    category = models.ForeignKey(
+        SpecialtyCategory,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="specialties",
+        verbose_name="Catégorie",
+    )
     slug = models.SlugField("Slug", max_length=170, unique=True, blank=True)
     icon = models.CharField(
         "Icône",

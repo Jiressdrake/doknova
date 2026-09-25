@@ -114,6 +114,11 @@
                     link.setAttribute("hx-target", "#page-content");
                     link.setAttribute("hx-push-url", "true");
                     link.setAttribute("hx-select", "#page-content");
+                    // outerHTML et non le innerHTML par defaut : hx-select
+                    // renvoie le <main id="page-content"> de la reponse, qui
+                    // s'imbriquerait sinon dans celui deja en place (id
+                    // duplique et padding-top applique deux fois).
+                    link.setAttribute("hx-swap", "outerHTML");
                 });
             };
 

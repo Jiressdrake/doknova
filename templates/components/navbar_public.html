@@ -24,6 +24,15 @@ dans le panneau mobile, où l'espace le permet.
 <header
     x-data="{ open: false, scrolled: false }"
     @scroll.window="scrolled = window.scrollY > 12"
+    {% comment %}
+    Le panneau se referme sur une navigation (dn-navigate, cf. static/js/app.js),
+    sur Echap, et sur un clic hors de l'en-tete. `click.outside` est pose sur le
+    <header> et non sur le panneau : sinon un clic sur le bouton burger, qui est
+    hors du panneau, fermerait et rouvrirait le menu dans la foulee.
+    {% endcomment %}
+    @dn-navigate.window="open = false"
+    @keydown.escape.window="open = false"
+    @click.outside="open = false"
     :class="scrolled ? 'bg-white/95 shadow-premium border-hairline' : 'bg-white/80 border-transparent'"
     class="fixed inset-x-0 top-0 z-50 border-b backdrop-blur-md transition-all duration-300"
 >
@@ -94,7 +103,13 @@ dans le panneau mobile, où l'espace le permet.
     </nav>
 
     {# --- Panneau mobile --- #}
-    <div x-show="open" x-transition x-cloak
+    <div x-show="open" x-cloak
+         x-transition:enter="transition ease-out duration-200"
+         x-transition:enter-start="opacity-0 -translate-y-3"
+         x-transition:enter-end="opacity-100 translate-y-0"
+         x-transition:leave="transition ease-in duration-150"
+         x-transition:leave-start="opacity-100 translate-y-0"
+         x-transition:leave-end="opacity-0 -translate-y-3"
          class="max-h-[calc(100vh-4.5rem)] overflow-y-auto border-t border-hairline bg-white px-4 pb-6 pt-4 lg:hidden">
 
         <form action="{% url 'core:search' %}" method="get" class="nav-search">

@@ -1,0 +1,74 @@
+{% extends "layouts/layout_public.html" %}
+{% load static %}
+{% block title %}{{ category.name }} — {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}{{ category.description|default:"Choisissez une spécialité et prenez rendez-vous en ligne." }} {{ specialty_count }} spécialités disponibles sur {{ SITE_NAME }}.{% endblock %}
+
+{% block content %}
+{% comment %}
+Page ouverte depuis une carte de catégorie de l'accueil. La navigation est
+gérée par le boost htmx de base.html : le contenu remplace #page-content
+sans rechargement, le filtre Alpine est ré-initialisé sur le fragment inséré.
+{% endcomment %}
+<section class="bg-white pb-28 pt-6 lg:pb-20 lg:pt-8"
+         x-data='{
+             q: "",
+             names: [{% for specialty in specialties %}"{{ specialty.name|lower|escapejs }}"{% if not forloop.last %}, {% endif %}{% endfor %}],
+             matches(name) { return this.q.trim() === "" || name.includes(this.q.trim().toLowerCase()); },
+             get hits() { return this.names.filter((name) => this.matches(name)).length; }
+         }'>
+    <div class="mx-auto max-w-7xl px-6 lg:px-8">
+
+        <a href="{% url 'core:home' %}"
+           class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-500 transition hover:text-medical-600">
+            {% include "components/icon.html" with name="arrow-left" class="h-4 w-4" %}
+            Accueil
+        </a>
+
+        {# ------------------------------------------------ En-tête ------- #}
+        <div class="mt-4 flex flex-wrap items-end justify-between gap-4">
+            <div class="min-w-0">
+                <div class="flex items-center gap-3">
+                    <span class="specialty-card-icon shrink-0">
+                        {% include "components/icon.html" with name=category.icon|default:"stethoscope" class="h-7 w-7" %}
+                    </span>
+                    <div class="min-w-0">
+                        <h1 class="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">{{ category.name }}</h1>
+                        {% if category.description %}
+                        <p class="mt-1 text-sm leading-6 text-slate-500">{{ category.description }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="searchbar w-full max-w-xs px-4 py-0.5">
+                <span class="shrink-0 text-slate-500">{% include "components/icon.html" with name="search" class="h-4 w-4" %}</span>
+                <input type="search" x-model="q"
+                       placeholder="Filtrer une spécialité…"
+                       aria-label="Filtrer les spécialités de la catégorie {{ category.name }}">
+            </div>
+        </div>
+
+        {# Le serveur rend le total ; Alpine le remplace par le nombre filtre. #}
+        <p class="mt-4 text-sm text-slate-500">
+            <span x-text="hits">{{ specialty_count }}</span>
+            spécialité<span x-text="hits > 1 ? 's' : ''">{{ specialty_count|pluralize }}</span>
+        </p>
+
+        {# ------------------------------------------------- Grille ------- #}
+        <div class="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+            {% for specialty in specialties %}
+            {% include "components/specialty_card.html" with specialty=specialty filterable=True %}
+            {% empty %}
+            <div class="col-span-2 sm:col-span-3 lg:col-span-4">
+                {% include "components/empty_state.html" with title="Aucune spécialité dans cette catégorie" description="Les spécialités seront affichées ici dès qu'elles auront été ajoutées." %}
+            </div>
+            {% endfor %}
+        </div>
+
+        <p x-show="hits === 0" x-cloak class="py-12 text-center text-sm text-slate-500">
+            Aucune spécialité ne correspond à «&nbsp;<span x-text="q"></span>&nbsp;».
+            <a href="{% url 'core:search' %}" class="font-semibold text-medical-600 underline">Rechercher un praticien</a>
+        </p>
+    </div>
+</section>
+{% endblock %}

@@ -15,9 +15,11 @@ class UserSerializer(serializers.ModelSerializer):
 
 
 class SpecialtySerializer(serializers.ModelSerializer):
+    category = serializers.SlugRelatedField(slug_field="slug", read_only=True)
+
     class Meta:
         model = Specialty
-        fields = ["id", "name", "slug", "icon"]
+        fields = ["id", "name", "slug", "icon", "category"]
 
 
 class ProfessionalProfileSerializer(serializers.ModelSerializer):

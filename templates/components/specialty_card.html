@@ -1,0 +1,29 @@
+{% comment %}
+Carte d'une spécialité, pointant vers la recherche filtrée.
+Usage : {% include "components/specialty_card.html" with specialty=specialty %}
+
+`filterable=True` branche la carte sur le filtre Alpine de la page catégorie :
+le scope englobant doit alors exposer une méthode `matches(name)`.
+{% endcomment %}
+<a href="{% url 'core:search' %}?specialite={{ specialty.slug }}"
+   {% if filterable %}x-show="matches('{{ specialty.name|lower|escapejs }}')"{% endif %}
+   class="specialty-card"
+   aria-label="{{ specialty.name }} — voir les praticiens et prendre rendez-vous">
+
+    <span class="specialty-card-go" aria-hidden="true">
+        {% include "components/icon.html" with name="arrow-right" class="h-4 w-4" %}
+    </span>
+
+    <span class="specialty-card-icon">
+        {% include "components/icon.html" with name=specialty.icon|default:"stethoscope" class="h-7 w-7" %}
+    </span>
+
+    <h2 class="specialty-card-name">{{ specialty.name }}</h2>
+
+    {% if specialty.professional_count %}
+    <span class="pill-care mt-2">
+        <span class="h-1.5 w-1.5 rounded-full bg-care-500"></span>
+        {{ specialty.professional_count }} praticien{{ specialty.professional_count|pluralize }}
+    </span>
+    {% endif %}
+</a>

@@ -1,16 +1,49 @@
 from django.contrib import admin
+from django.db.models import Count
 
 from apps.core.admin_site import doknova_admin_site
 
-from .models import Availability, AvailabilityException, ProfessionalProfile, Specialty
+from .models import (
+    Availability,
+    AvailabilityException,
+    ProfessionalProfile,
+    Specialty,
+    SpecialtyCategory,
+)
 from .services import approve_professional, reject_professional
+
+
+class SpecialtyInline(admin.TabularInline):
+    model = Specialty
+    extra = 0
+    fields = ("name", "icon", "sort_order")
+    show_change_link = True
+
+
+@admin.register(SpecialtyCategory, site=doknova_admin_site)
+class SpecialtyCategoryAdmin(admin.ModelAdmin):
+    list_display = ("name", "slug", "sort_order", "specialty_count")
+    prepopulated_fields = {"slug": ("name",)}
+    search_fields = ("name",)
+    ordering = ("sort_order", "name")
+    inlines = [SpecialtyInline]
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).annotate(_specialty_count=Count("specialties"))
+
+    @admin.display(description="Spécialités", ordering="_specialty_count")
+    def specialty_count(self, obj):
+        return obj._specialty_count
 
 
 @admin.register(Specialty, site=doknova_admin_site)
 class SpecialtyAdmin(admin.ModelAdmin):
-    list_display = ("name", "slug")
+    list_display = ("name", "category", "slug", "sort_order")
+    list_filter = ("category",)
+    list_select_related = ("category",)
     prepopulated_fields = {"slug": ("name",)}
     search_fields = ("name",)
+    autocomplete_fields = ("category",)
 
 
 class AvailabilityInline(admin.TabularInline):

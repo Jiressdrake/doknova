@@ -1,7 +1,7 @@
 {% extends "layouts/layout_public.html" %}
 {% load static %}
 {% block title %}{{ SITE_NAME }} — Choisissez votre spécialiste et prenez rendez-vous{% endblock %}
-{% block meta_description %}Consultez un médecin généraliste, gynécologue, cardiologue, pédiatre ou dermatologue. Réservation en ligne 24h/24, téléconsultation et dossier médical sécurisé.{% endblock %}
+{% block meta_description %}Consultez un médecin généraliste ou un médecin spécialiste : cardiologue, gynécologue, pédiatre, dermatologue et 40 spécialités. Réservation en ligne 24h/24, téléconsultation et dossier médical sécurisé.{% endblock %}
 {# Accueil volontairement reduit a la grille : le pied de page est masque. #}
 {% block footer %}{% endblock %}
 
@@ -56,6 +56,12 @@
 </section>
 
 {# ================================================== Grille spécialités === #}
+{% comment %}
+Deux niveaux. L'accueil n'affiche que les categories ; une categorie
+multi-specialites ouvre sa propre page (/specialites/<slug>/), atteinte en
+navigation SPA grace au boost htmx de base.html. Une categorie qui ne contient
+qu'une specialite pointe directement vers la recherche : pas d'etape inutile.
+{% endcomment %}
 <section id="specialites" class="scroll-mt-24 bg-white pb-28 pt-8 lg:pb-20 lg:pt-10">
     <div class="mx-auto max-w-7xl px-6 lg:px-8">
         {% comment %}
@@ -64,11 +70,16 @@
         {% endcomment %}
         <h1 class="sr-only">Choisissez votre spécialiste et prenez rendez-vous</h1>
 
-        <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-            {% for specialty in specialties %}
-            <a href="{% url 'core:search' %}?specialite={{ specialty.slug }}"
-               class="specialty-card"
-               aria-label="{{ specialty.name }} — voir les praticiens et prendre rendez-vous"
+        {% comment %}
+        Les categories sont peu nombreuses : elles occupent 2 colonnes sur 4 en
+        desktop pour remplir la rangee, la ou les specialites en occupent 1.
+        {% endcomment %}
+        <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {% for category in categories %}
+            {% with single=category.single_specialty %}
+            <a href="{% if single %}{% url 'core:search' %}?specialite={{ single.slug }}{% else %}{% url 'core:specialty_category' category.slug %}{% endif %}"
+               class="specialty-card lg:col-span-2"
+               aria-label="{% if single %}{{ category.name }} — voir les praticiens et prendre rendez-vous{% else %}{{ category.name }} — voir les {{ category.specialty_count }} spécialités{% endif %}"
                data-reveal data-reveal-delay="{{ forloop.counter0|add:forloop.counter0 }}0">
 
                 <span class="specialty-card-go" aria-hidden="true">
@@ -76,25 +87,41 @@
                 </span>
 
                 <span class="specialty-card-icon">
-                    {% include "components/icon.html" with name=specialty.icon|default:"stethoscope" class="h-7 w-7" %}
+                    {% include "components/icon.html" with name=category.icon|default:"stethoscope" class="h-7 w-7" %}
                 </span>
 
-                <h2 class="specialty-card-name">{{ specialty.name }}</h2>
+                <h2 class="specialty-card-name">{{ category.name }}</h2>
 
-                {% if specialty.professional_count %}
-                <span class="pill-care mt-2">
-                    <span class="h-1.5 w-1.5 rounded-full bg-care-500"></span>
-                    {{ specialty.professional_count }} praticien{{ specialty.professional_count|pluralize }}
+                {% if single %}
+                    {% if category.professional_count %}
+                    <span class="pill-care mt-2">
+                        <span class="h-1.5 w-1.5 rounded-full bg-care-500"></span>
+                        {{ category.professional_count }} praticien{{ category.professional_count|pluralize }}
+                    </span>
+                    {% endif %}
+                {% else %}
+                <span class="pill-soft mt-2">
+                    {{ category.specialty_count }} spécialité{{ category.specialty_count|pluralize }}
                 </span>
                 {% endif %}
             </a>
-            {% empty %}
-            <div class="sm:col-span-2 lg:col-span-3 xl:col-span-4">
+            {% endwith %}
+            {% endfor %}
+
+            {% comment %}
+            Specialites ajoutees a la main sans categorie : elles restent
+            accessibles au lieu de disparaitre de l'accueil.
+            {% endcomment %}
+            {% for specialty in uncategorized_specialties %}
+            {% include "components/specialty_card.html" with specialty=specialty %}
+            {% endfor %}
+
+            {% if not categories and not uncategorized_specialties %}
+            <div class="col-span-2 lg:col-span-4">
                 {% include "components/empty_state.html" with title="Catalogue en cours de préparation" description="Les spécialités seront affichées ici dès qu'elles auront été ajoutées." %}
             </div>
-            {% endfor %}
+            {% endif %}
         </div>
-
     </div>
 </section>
 

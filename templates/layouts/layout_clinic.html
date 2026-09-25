@@ -1,6 +1,9 @@
 {% extends "base.html" %}
 {% block body %}
-<div x-data="{ sidebarOpen: false }" :class="sidebarOpen ? 'app-shell sidebar-open' : 'app-shell'" class="app-shell">
+<div x-data="{ sidebarOpen: false }" :class="sidebarOpen ? 'app-shell sidebar-open' : 'app-shell'" class="app-shell"
+     {# Meme raison que la navbar publique : la sidebar est hors de #page-content. #}
+     @dn-navigate.window="sidebarOpen = false"
+     @keydown.escape.window="sidebarOpen = false">
     <div class="app-mobile-backdrop" @click="sidebarOpen = false"></div>
     <aside class="app-sidebar">
         {% include "components/sidebar_clinic.html" %}

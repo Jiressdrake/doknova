@@ -8,6 +8,11 @@ urlpatterns = [
     path("sw.js", views.service_worker, name="service_worker"),
     path("", views.HomeView.as_view(), name="home"),
     path("recherche/", views.SearchView.as_view(), name="search"),
+    path(
+        "specialites/<slug:slug>/",
+        views.SpecialtyCategoryView.as_view(),
+        name="specialty_category",
+    ),
     path("a-propos/", views.AboutView.as_view(), name="about"),
     path("faq/", views.FAQView.as_view(), name="faq"),
     path("contact/", views.ContactView.as_view(), name="contact"),

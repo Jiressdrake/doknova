@@ -1,7 +1,8 @@
 from django.contrib import messages
 from django.contrib.staticfiles import finders
-from django.db.models import Count, Q
+from django.db.models import Count, Prefetch, Q
 from django.http import Http404, HttpResponse
+from django.shortcuts import get_object_or_404
 from django.urls import reverse_lazy
 from django.utils import timezone
 from django.views.generic import FormView, TemplateView
@@ -26,20 +27,79 @@ class HomeView(TemplateView):
     template_name = "pages/public/home.html"
 
     def get_context_data(self, **kwargs):
-        from apps.professionals.models import ProfessionalProfile, Specialty
+        from apps.professionals.models import (
+            ProfessionalProfile,
+            Specialty,
+            SpecialtyCategory,
+        )
 
         context = super().get_context_data(**kwargs)
         approved = ProfessionalProfile.ValidationStatus.APPROVED
-        context["specialties"] = Specialty.objects.annotate(
+        # `order_by` explicite : Django ecarte le Meta.ordering des que la
+        # requete agrege, le catalogue sortirait sinon dans l'ordre de creation.
+        specialties = Specialty.objects.annotate(
             professional_count=Count(
                 "professionals",
                 filter=Q(professionals__validation_status=approved),
                 distinct=True,
             )
-        )
+        ).order_by("sort_order", "name")
+
+        # L'accueil affiche les categories de premier niveau (medecin generaliste
+        # / medecin specialiste) ; le prefetch evite une requete par categorie
+        # lors du rendu des panneaux deplies.
+        context["categories"] = SpecialtyCategory.objects.prefetch_related(
+            Prefetch("specialties", queryset=specialties)
+        ).annotate(
+            specialty_count=Count("specialties", distinct=True),
+            professional_count=Count(
+                "specialties__professionals",
+                filter=Q(specialties__professionals__validation_status=approved),
+                distinct=True,
+            ),
+        ).order_by("sort_order", "name")
+        # Filet de securite : une specialite creee a la main sans categorie
+        # reste accessible depuis l'accueil au lieu de disparaitre.
+        context["uncategorized_specialties"] = specialties.filter(category__isnull=True)
         context["professional_total"] = ProfessionalProfile.objects.filter(
             validation_status=approved
         ).count()
+        return context
+
+
+class SpecialtyCategoryView(TemplateView):
+    """Catalogue d'une categorie (ex. « Medecin specialiste »), ouvert depuis
+    une carte de l'accueil. Le boost htmx de base.html remplace #page-content :
+    la navigation est SPA, sans rechargement complet de la page."""
+
+    template_name = "pages/public/specialty_category.html"
+
+    def get_context_data(self, **kwargs):
+        from apps.professionals.models import (
+            ProfessionalProfile,
+            Specialty,
+            SpecialtyCategory,
+        )
+
+        context = super().get_context_data(**kwargs)
+        approved = ProfessionalProfile.ValidationStatus.APPROVED
+        category = get_object_or_404(SpecialtyCategory, slug=self.kwargs["slug"])
+        # `order_by` explicite : Django ecarte le Meta.ordering des que la
+        # requete agrege (cf. HomeView).
+        specialties = (
+            Specialty.objects.filter(category=category)
+            .annotate(
+                professional_count=Count(
+                    "professionals",
+                    filter=Q(professionals__validation_status=approved),
+                    distinct=True,
+                )
+            )
+            .order_by("sort_order", "name")
+        )
+        context["category"] = category
+        context["specialties"] = specialties
+        context["specialty_count"] = len(specialties)
         return context
 
 
